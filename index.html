@@ -1,0 +1,3503 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMzg2MzkxNDQxOTI4OTA4NzM1OCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzAwZDkxYjg4MmJlZTBmNDZfNTYwNzY4M2ZfY3VpcGlfbmllbmllX21hbmFnZXIuaHRtbC01OTgifSwiZXhwIjoxNzk3MzUxMjk0LCJpYXQiOjE3OTczNDc2OTQsImFsZyI6IlJTMjU2In0.LiI0UHLb8n0EfR3KW6DVXqggfFGVDmk96xPDnkJTAhL29mvsj_-R-LusjurnK16PMWpRGxIRFc--2M9WzgIUmwLAQ9B3QCEO45g7Wxo4FsHLxkKCVVaP874B-W7dIzc_zK09Adx0nO59nWC6cWD8caMjN2IdYWUvOP8CURZd8E2H2NmfRWZ6tly2Ti1vz7Wj2wxY9FjDbarHEfRM7XMRwGTyGyMbGH393xq-yijPrj9BrTD2gHosZvUhmRVJjmOgR_Oma-fY1Mq-1Vc_mwNxu9_tYs2fZlNmZPXegTls-5RM3TKni-rUIH8rwxynwZI_bfvLzqqa0zHNQxvDGKAoOw","c_00d91b882bee0f46_5607683f_cuipi_nienie_manager.html-598")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>脆皮捏捏 · 订单制作与记账工作台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.5/firebase-app-compat.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.5/firebase-firestore-compat.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style id="app-custom-style">
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #FFF9F5;
+      color: #3D2C2E;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E8D5CE;
+      border-radius: 9999px;
+    }
+    .checkbox-box {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 7px;
+      border: 2px solid #E29587;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      background: #fff;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .checkbox-box .check-icon {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .checkbox-box:hover {
+      background: #FFF0EC;
+      border-color: #E07A5F;
+    }
+    .checkbox-box:hover .check-icon {
+      opacity: 0.45;
+    }
+    .checkbox-box.checked {
+      background: #E07A5F;
+      border-color: #E07A5F;
+      color: #fff;
+    }
+    .checkbox-box.checked .check-icon {
+      opacity: 1;
+      color: #fff;
+    }
+    .checkbox-done {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 6px;
+      background: #C7BEBC;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .swipe-row {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .swipe-actions {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 136px;
+      display: flex;
+    }
+    .swipe-content {
+      position: relative;
+      z-index: 10;
+      transform: translateX(0px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
+      will-change: transform;
+    }
+    .swipe-content.dragging {
+      transition: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#F3E5DF]">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF9E80] to-[#F48FB1] flex items-center justify-center text-white shadow-sm shrink-0">
+          <span class="text-lg">🥐</span>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-[#3D2C2E] truncate">脆皮捏捏工作台</h1>
+          <p class="text-[11px] text-[#8C7073] truncate">满5件自动9折 · 制作/配送/记账</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-cloud-sync" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100" title="已同步至 Firebase (房间: main)">
+          <span id="cloud-dot" class="w-2 h-2 rounded-full shrink-0 bg-emerald-500"></span>
+          <span id="cloud-label" class="hidden sm:inline">云端已同步</span>
+          <span id="cloud-label-sm" class="sm:hidden">已同步</span>
+        </button>
+        <button id="btn-undo" type="button" disabled="" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-amber-50 transition" title="暂无可撤回的操作">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="undo-2" class="lucide lucide-undo-2 w-3.5 h-3.5"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
+          <span>撤回</span>
+        </button>
+        <button id="btn-export" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#FFF3ED] text-[#C85A3F] hover:bg-[#FFE6DA] transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-3.5 h-3.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+          <span class="hidden sm:inline">导出账单</span>
+          <span class="sm:hidden">导出</span>
+        </button>
+        <button id="btn-reset-demo" type="button" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200 transition" title="清空订单">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2 w-3.5 h-3.5"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+          <span class="hidden sm:inline">重置/清空</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <nav class="hidden md:block max-w-5xl mx-auto px-4 border-t border-[#F8EFEA]">
+      <div class="flex items-center gap-2 py-2" id="desktop-nav"></div>
+    </nav>
+  </header>
+
+  <!-- Quick Revenue Strip -->
+  <div class="bg-gradient-to-r from-[#FFF1EB] via-[#FFF6F2] to-[#FCEFF4] border-b border-[#F3E5DF]">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 grid grid-cols-3 gap-2 text-center sm:text-left sm:flex sm:items-center sm:justify-between">
+      <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+        <span class="text-[11px] text-[#8C7073]">待制作</span>
+        <span id="stat-tomake" class="text-sm sm:text-base font-bold text-[#D96B43]">4 件</span>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+        <span class="text-[11px] text-[#8C7073]">待配送</span>
+        <span id="stat-toship" class="text-sm sm:text-base font-bold text-[#C25E82]">1 单</span>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+        <span class="text-[11px] text-[#8C7073]">已配送入账</span>
+        <span id="stat-revenue" class="text-sm sm:text-base font-bold text-[#2E7D5B]">¥104.40</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-4 pb-24 md:pb-8">
+    <section id="view-order" class="space-y-4"></section>
+    <section id="view-tomake" class="space-y-4 hidden"></section>
+    <section id="view-toship" class="space-y-4 hidden"></section>
+    <section id="view-delivered" class="space-y-4 hidden"></section>
+    <section id="view-prices" class="space-y-4 hidden"></section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#F3E5DF] safe-bottom">
+    <div class="grid grid-cols-5 h-16" id="mobile-nav"></div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[90%] max-w-sm"></div>
+
+  <!-- Custom Modal -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] items-center justify-center p-3 sm:p-4 hidden">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden border border-[#F3E5DF]">
+      <div class="px-5 py-3.5 border-b border-[#F8EFEA] flex items-center justify-between shrink-0">
+        <h3 id="modal-title" class="font-bold text-base text-[#3D2C2E] truncate pr-2">Firebase 云端同步 &amp; GitHub 部署</h3>
+        <button id="modal-close" type="button" class="p-1 rounded-lg text-stone-400 hover:bg-stone-100 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-4 sm:p-5 text-sm text-[#5C4749] overflow-y-auto flex-1"></div>
+      <div id="modal-footer" class="px-5 py-3 bg-[#FFFBF9] border-t border-[#F8EFEA] flex justify-end gap-2 shrink-0"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // === FIREBASE_CONFIG_START ===
+      const PRECONFIGURED_FIREBASE = {
+  "apiKey": "AIzaSyAo8pNtwBBMHCnxPtYRWxcDonL5Ri98iGg",
+  "authDomain": "mushroroom.firebaseapp.com",
+  "projectId": "mushroroom",
+  "storageBucket": "mushroroom.firebasestorage.app",
+  "messagingSenderId": "180931651353",
+  "appId": "1:180931651353:web:15f3ed4fbb43a524480788",
+  "measurementId": "G-NCQ1L68Q0N"
+};
+      const PRECONFIGURED_ROOM = "main";
+      // === FIREBASE_CONFIG_END ===
+
+      const STORAGE_KEY = 'cuipi_nienie_workspace_v1';
+      const FB_CFG_STORAGE_KEY = 'cuipi_nienie_fb_cfg_v1';
+      const CLIENT_ID = 'cli_' + Math.random().toString(36).slice(2, 10);
+
+      const DEFAULT_STATE = {
+        activeTab: 'order',
+        remarkHistory: ['奶粉色', '脆皮加厚', '加闪粉', '淡奶油黄'],
+        prices: [
+          { id: 'p1', name: '脆皮草莓熊', price: 28 },
+          { id: 'p2', name: '脆皮焦糖吐司', price: 22 },
+          { id: 'p3', name: '脆皮波霸奶茶', price: 25 },
+          { id: 'p4', name: '脆皮芝士奶酪包', price: 20 },
+          { id: 'p5', name: '脆皮小蛋糕', price: 32 }
+        ],
+        toshipBackfilled: true,
+        madeLog: [
+          {
+            id: 'ml_demo_1',
+            orderId: 'ord_demo_1',
+            itemId: 'it_demo_1a',
+            name: '脆皮草莓熊',
+            note: '奶粉色',
+            madeAt: Date.now() - 1800 * 1000
+          },
+          {
+            id: 'ml_demo_2',
+            orderId: 'ord_demo_2',
+            itemId: 'it_demo_2a',
+            name: '脆皮波霸奶茶',
+            note: '',
+            madeAt: Date.now() - 2400 * 1000
+          },
+          {
+            id: 'ml_demo_3',
+            orderId: 'ord_demo_2',
+            itemId: 'it_demo_2a',
+            name: '脆皮波霸奶茶',
+            note: '',
+            madeAt: Date.now() - 2500 * 1000
+          },
+          {
+            id: 'ml_demo_4',
+            orderId: 'ord_demo_2',
+            itemId: 'it_demo_2b',
+            name: '脆皮小蛋糕',
+            note: '脆皮加厚',
+            madeAt: Date.now() - 2600 * 1000
+          }
+        ],
+        orders: [
+          {
+            id: 'ord_demo_1',
+            wechat: '小桃子🍑',
+            address: '上海市静安区南京西路1266号 188****1234',
+            items: [
+              { uid: 'it_demo_1a', name: '脆皮草莓熊', qty: 3, unitPrice: 28, madeQty: 1, note: '奶粉色' },
+              { uid: 'it_demo_1b', name: '脆皮焦糖吐司', qty: 2, unitPrice: 22, madeQty: 0, note: '' }
+            ],
+            status: 'making',
+            createdAt: Date.now() - 3600 * 1000 * 3,
+            shippedAt: null
+          },
+          {
+            id: 'ord_demo_2',
+            wechat: '阿橘不吃鱼',
+            address: '杭州市西湖区文三路259号 139****5678',
+            items: [
+              { uid: 'it_demo_2a', name: '脆皮波霸奶茶', qty: 2, unitPrice: 25, madeQty: 2, note: '' },
+              { uid: 'it_demo_2b', name: '脆皮小蛋糕', qty: 1, unitPrice: 32, madeQty: 1, note: '脆皮加厚' }
+            ],
+            status: 'toship',
+            createdAt: Date.now() - 3600 * 1000 * 5,
+            shippedAt: null
+          },
+          {
+            id: 'ord_demo_3',
+            wechat: '奶芙妹妹',
+            address: '北京市朝阳区三里屯路19号 136****9012',
+            items: [
+              { uid: 'it_demo_3a', name: '脆皮草莓熊', qty: 2, unitPrice: 28, madeQty: 2, note: '' },
+              { uid: 'it_demo_3b', name: '脆皮芝士奶酪包', qty: 3, unitPrice: 20, madeQty: 3, note: '' }
+            ],
+            status: 'delivered',
+            createdAt: Date.now() - 3600 * 1000 * 24,
+            shippedAt: Date.now() - 3600 * 1000 * 2
+          }
+        ]
+      };
+
+      let orderDraft = {
+        wechat: '',
+        address: '',
+        cart: {},
+        cartNotes: {},
+        openNoteFor: null,
+        customName: ''
+      };
+
+      let priceDraft = {
+        name: '',
+        price: ''
+      };
+
+      let editingPriceId = null;
+
+      function makeUid(prefix) {
+        return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function normalizeState(data) {
+        if (!Array.isArray(data.remarkHistory)) {
+          data.remarkHistory = DEFAULT_STATE.remarkHistory.slice();
+        }
+        let seq = 1;
+        for (const ord of data.orders) {
+          if (!Array.isArray(ord.items)) ord.items = [];
+          for (const it of ord.items) {
+            if (!it.uid) it.uid = 'it_mig_' + (seq++);
+            if (it.note === undefined) it.note = '';
+            it.qty = Math.max(0, Number(it.qty) || 0);
+            it.madeQty = Math.min(it.qty, Math.max(0, Number(it.madeQty) || 0));
+          }
+        }
+        if (!Array.isArray(data.madeLog)) {
+          data.madeLog = [];
+          data.toshipBackfilled = false;
+        }
+        if (!data.toshipBackfilled) {
+          for (const ord of data.orders) {
+            if (ord.status !== 'making' && ord.status !== 'toship') continue;
+            for (const it of ord.items) {
+              const needed = Math.max(0, Number(it.madeQty) || 0);
+              const existing = data.madeLog.filter(e => e.orderId === ord.id && e.itemId === it.uid).length;
+              for (let i = existing; i < needed; i++) {
+                data.madeLog.push({
+                  id: 'ml_mig_' + (seq++),
+                  orderId: ord.id,
+                  itemId: it.uid,
+                  name: it.name,
+                  note: (it.note || ord.note || '').trim(),
+                  madeAt: ord.createdAt || Date.now()
+                });
+              }
+            }
+          }
+          data.toshipBackfilled = true;
+        }
+        return data;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return normalizeState(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.prices) || !Array.isArray(parsed.orders)) {
+            return normalizeState(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+          }
+          return normalizeState(parsed);
+        } catch (e) {
+          return normalizeState(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+        }
+      }
+
+      let state = loadState();
+      const MAX_UNDO = 30;
+      let undoStack = [];
+
+      function pushUndo(label) {
+        undoStack.push({
+          label: label || '上一步操作',
+          data: JSON.stringify(state)
+        });
+        if (undoStack.length > MAX_UNDO) {
+          undoStack.shift();
+        }
+        updateUndoButton();
+      }
+
+      function performUndo() {
+        if (undoStack.length === 0) {
+          showToast('没有可撤回的操作了', 'info');
+          return;
+        }
+        const entry = undoStack.pop();
+        const keepTab = state.activeTab;
+        try {
+          state = normalizeState(JSON.parse(entry.data));
+          state.activeTab = keepTab;
+          saveState();
+          renderAll();
+          showToast(`已撤回：${entry.label}`, 'info');
+        } catch (e) {
+          showToast('撤回失败', 'warn');
+        }
+      }
+
+      function updateUndoButton() {
+        const btn = document.getElementById('btn-undo');
+        if (!btn) return;
+        btn.disabled = undoStack.length === 0;
+        const last = undoStack[undoStack.length - 1];
+        btn.title = last ? `撤回：${last.label}` : '暂无可撤回的操作';
+      }
+
+      document.getElementById('btn-undo').addEventListener('click', performUndo);
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          const tag = (document.activeElement && document.activeElement.tagName) || '';
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA' && undoStack.length > 0) {
+            e.preventDefault();
+            performUndo();
+          }
+        }
+      });
+
+      let fbApp = null;
+      let fbDb = null;
+      let fbUnsub = null;
+      let fbSyncTimer = null;
+      let fbState = {
+        status: 'local', // 'local' | 'connecting' | 'synced' | 'error'
+        message: '当前为本地浏览器存储',
+        config: null,
+        room: PRECONFIGURED_ROOM || 'main',
+        lastSyncAt: null
+      };
+
+      function getSavedFirebaseSettings() {
+        if (PRECONFIGURED_FIREBASE && PRECONFIGURED_FIREBASE.apiKey && PRECONFIGURED_FIREBASE.projectId) {
+          return { config: PRECONFIGURED_FIREBASE, room: PRECONFIGURED_ROOM || 'main', fromCode: true };
+        }
+        try {
+          const raw = localStorage.getItem(FB_CFG_STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.config && parsed.config.apiKey && parsed.config.projectId) {
+            return { config: parsed.config, room: parsed.room || 'main', fromCode: false };
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+        return null;
+      }
+
+      function sanitizeRoomId(raw) {
+        const cleaned = String(raw || '').trim().replace(/[^a-zA-Z0-9_\-一-龥]/g, '');
+        return cleaned || 'main';
+      }
+
+      function parseFirebaseConfig(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return null;
+        const start = text.indexOf('{');
+        const end = text.lastIndexOf('}');
+        if (start === -1 || end === -1 || end <= start) return null;
+        let objStr = text.slice(start, end + 1);
+        // Strip single-line and multi-line comments
+        objStr = objStr.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+        // Convert single-quoted values to double-quoted
+        objStr = objStr.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, '"$1"');
+        // Quote unquoted object keys
+        objStr = objStr.replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":');
+        // Remove trailing commas
+        objStr = objStr.replace(/,\s*}/g, '}');
+        try {
+          const parsed = JSON.parse(objStr);
+          if (parsed && typeof parsed === 'object' && parsed.apiKey && parsed.projectId) {
+            return parsed;
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      function updateCloudBadge() {
+        const btn = document.getElementById('btn-cloud-sync');
+        const dot = document.getElementById('cloud-dot');
+        const lbl = document.getElementById('cloud-label');
+        const lblSm = document.getElementById('cloud-label-sm');
+        if (!btn || !dot || !lbl || !lblSm) return;
+
+        btn.classList.remove(
+          'bg-stone-100', 'text-stone-700', 'border-stone-200', 'hover:bg-stone-200',
+          'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'hover:bg-emerald-100',
+          'bg-amber-50', 'text-amber-700', 'border-amber-200', 'hover:bg-amber-100',
+          'bg-rose-50', 'text-rose-700', 'border-rose-200', 'hover:bg-rose-100'
+        );
+        dot.classList.remove('bg-stone-400', 'bg-emerald-500', 'bg-amber-400', 'bg-rose-500', 'animate-pulse');
+
+        if (fbState.status === 'synced') {
+          btn.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'hover:bg-emerald-100');
+          dot.classList.add('bg-emerald-500');
+          lbl.textContent = '云端已同步';
+          lblSm.textContent = '已同步';
+        } else if (fbState.status === 'connecting') {
+          btn.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200', 'hover:bg-amber-100');
+          dot.classList.add('bg-amber-400', 'animate-pulse');
+          lbl.textContent = '同步中...';
+          lblSm.textContent = '同步中';
+        } else if (fbState.status === 'error') {
+          btn.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200', 'hover:bg-rose-100');
+          dot.classList.add('bg-rose-500');
+          lbl.textContent = '同步异常';
+          lblSm.textContent = '异常';
+        } else {
+          btn.classList.add('bg-stone-100', 'text-stone-700', 'border-stone-200', 'hover:bg-stone-200');
+          dot.classList.add('bg-stone-400');
+          lbl.textContent = '云端同步';
+          lblSm.textContent = '云端';
+        }
+        btn.title = fbState.message || 'Firebase 云端同步设置';
+      }
+
+      function buildCloudPayload() {
+        return {
+          prices: state.prices,
+          orders: state.orders,
+          madeLog: state.madeLog || [],
+          remarkHistory: state.remarkHistory || [],
+          toshipBackfilled: !!state.toshipBackfilled
+        };
+      }
+
+      function pushStateToCloudNow() {
+        if (!fbDb || !fbState.room) return Promise.resolve(false);
+        const docRef = fbDb.collection('cuipi_nienie_shops').doc(fbState.room);
+        fbState.status = 'connecting';
+        fbState.message = '正在写入 Firebase 云端...';
+        updateCloudBadge();
+        return docRef.set({
+          payload: JSON.stringify(buildCloudPayload()),
+          updatedAt: Date.now(),
+          clientId: CLIENT_ID
+        }).then(() => {
+          fbState.status = 'synced';
+          fbState.lastSyncAt = Date.now();
+          fbState.message = `已同步至 Firebase (房间: ${fbState.room})`;
+          updateCloudBadge();
+          return true;
+        }).catch((err) => {
+          fbState.status = 'error';
+          fbState.message = '云端写入失败：' + (err && err.message ? err.message : '请检查 Firestore 规则或网络');
+          updateCloudBadge();
+          return false;
+        });
+      }
+
+      function scheduleCloudPush() {
+        if (!fbDb || fbState.status === 'local') return;
+        if (fbSyncTimer) clearTimeout(fbSyncTimer);
+        fbSyncTimer = setTimeout(() => {
+          pushStateToCloudNow();
+        }, 260);
+      }
+
+      function disconnectFirebase(clearSaved = false) {
+        if (fbUnsub) {
+          try { fbUnsub(); } catch (e) {}
+          fbUnsub = null;
+        }
+        if (fbSyncTimer) {
+          clearTimeout(fbSyncTimer);
+          fbSyncTimer = null;
+        }
+        fbDb = null;
+        if (clearSaved) {
+          try { localStorage.removeItem(FB_CFG_STORAGE_KEY); } catch (e) {}
+          fbState.config = null;
+        }
+        fbState.status = 'local';
+        fbState.message = '当前为本地浏览器存储';
+        updateCloudBadge();
+      }
+
+      function connectFirebase(config, roomId, { silent = false } = {}) {
+        const cleanRoom = sanitizeRoomId(roomId);
+        if (!window.firebase || !window.firebase.firestore) {
+          fbState.status = 'error';
+          fbState.message = 'Firebase SDK 未能加载，请检查网络连接';
+          updateCloudBadge();
+          if (!silent) showToast('Firebase SDK 未加载，请检查网络', 'warn');
+          return false;
+        }
+
+        disconnectFirebase(false);
+        fbState.config = config;
+        fbState.room = cleanRoom;
+        fbState.status = 'connecting';
+        fbState.message = `正在连接 Firebase (房间: ${cleanRoom})...`;
+        updateCloudBadge();
+
+        try {
+          const appName = 'cuipi_' + config.projectId + '_' + config.apiKey.slice(-6);
+          const existing = window.firebase.apps.find(a => a.name === appName);
+          fbApp = existing || window.firebase.initializeApp(config, appName);
+          fbDb = fbApp.firestore();
+
+          const docRef = fbDb.collection('cuipi_nienie_shops').doc(cleanRoom);
+          fbUnsub = docRef.onSnapshot((snap) => {
+            if (!snap.exists) {
+              pushStateToCloudNow().then((ok) => {
+                if (ok && !silent) showToast(`已连接 Firebase 并初始化房间「${cleanRoom}」`, 'success');
+              });
+              return;
+            }
+            const docData = snap.data();
+            if (!docData || !docData.payload) return;
+            if (docData.clientId === CLIENT_ID) {
+              fbState.status = 'synced';
+              fbState.lastSyncAt = Date.now();
+              fbState.message = `已同步至 Firebase (房间: ${cleanRoom})`;
+              updateCloudBadge();
+              return;
+            }
+            try {
+              const remote = JSON.parse(docData.payload);
+              if (remote && Array.isArray(remote.prices) && Array.isArray(remote.orders)) {
+                const keepTab = state.activeTab;
+                state = normalizeState(remote);
+                state.activeTab = keepTab;
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                fbState.status = 'synced';
+                fbState.lastSyncAt = Date.now();
+                fbState.message = `已同步至 Firebase (房间: ${cleanRoom})`;
+                updateCloudBadge();
+                renderAll();
+              }
+            } catch (parseErr) {
+              fbState.status = 'error';
+              fbState.message = '云端数据解析失败';
+              updateCloudBadge();
+            }
+          }, (err) => {
+            fbState.status = 'error';
+            fbState.message = '连接失败：' + (err && err.message ? err.message : '请检查 Firestore 数据库及权限规则');
+            updateCloudBadge();
+            if (!silent) showToast('Firebase 连接失败，请检查配置和 Firestore 规则', 'warn');
+          });
+          return true;
+        } catch (err) {
+          fbState.status = 'error';
+          fbState.message = '初始化失败：' + (err && err.message ? err.message : '配置有误');
+          updateCloudBadge();
+          if (!silent) showToast('Firebase 配置初始化失败', 'warn');
+          return false;
+        }
+      }
+
+      function downloadDeployableHtml(configObj, roomId) {
+        const cleanRoom = sanitizeRoomId(roomId);
+        const clone = document.documentElement.cloneNode(true);
+        // Remove runtime-injected Tailwind style tags, keep only our own style tag
+        clone.querySelectorAll('head style').forEach(st => {
+          if (st.id !== 'app-custom-style') st.remove();
+        });
+        // Reset dynamic DOM containers so the downloaded index.html opens cleanly
+        ['desktop-nav', 'mobile-nav', 'view-order', 'view-tomake', 'view-toship', 'view-delivered', 'view-prices', 'toast-container', 'modal-body', 'modal-footer'].forEach(id => {
+          const node = clone.querySelector('#' + id);
+          if (node) node.innerHTML = '';
+        });
+        const backdrop = clone.querySelector('#modal-backdrop');
+        if (backdrop) {
+          backdrop.classList.add('hidden');
+          backdrop.classList.remove('flex');
+        }
+        // Inject PRECONFIGURED_FIREBASE and PRECONFIGURED_ROOM into inline script
+        const scripts = clone.querySelectorAll('script');
+        const cfgCode = configObj ? JSON.stringify(configObj, null, 2) : 'null';
+        const roomLiteral = JSON.stringify(cleanRoom);
+        scripts.forEach(sc => {
+          if (sc.textContent && sc.textContent.includes('FIREBASE_CONFIG_START')) {
+            sc.textContent = sc.textContent.replace(
+              /\/\/ === FIREBASE_CONFIG_START ===[\s\S]*?\/\/ === FIREBASE_CONFIG_END ===/,
+              `// === FIREBASE_CONFIG_START ===
+      const PRECONFIGURED_FIREBASE = ${cfgCode};
+      const PRECONFIGURED_ROOM = ${roomLiteral};
+      // === FIREBASE_CONFIG_END ===`
+            );
+          }
+        });
+        const htmlText = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('已下载 index.html，可直接上传到 GitHub Pages！', 'success');
+      }
+
+      function openCloudSyncModal() {
+        const currentCfgStr = fbState.config ? JSON.stringify(fbState.config, null, 2) : '';
+        const statusColor = fbState.status === 'synced'
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          : (fbState.status === 'error'
+            ? 'bg-rose-50 border-rose-200 text-rose-800'
+            : 'bg-[#FFF9F5] border-[#F3E5DF] text-[#5C4749]');
+
+        openModal({
+          title: 'Firebase 云端同步 & GitHub 部署',
+          bodyHtml: `
+            <div class="space-y-3.5">
+              <div class="p-3 rounded-xl border text-xs leading-relaxed ${statusColor}">
+                <div class="font-bold">${fbState.status === 'synced' ? '● 已连接 Firebase 实时云端' : (fbState.status === 'error' ? '● 云端同步异常' : '● 当前为本地模式')}</div>
+                <div class="mt-0.5 break-all">${escapeHtml(fbState.message)}</div>
+                ${fbState.lastSyncAt ? `<div class="mt-0.5 opacity-80">最近同步：${formatTime(fbState.lastSyncAt)}</div>` : ''}
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-[#5C4749] mb-1">店铺房间号（多台手机/电脑填同一个即实时同步）</label>
+                <input id="inp-fb-room" type="text" value="${escapeHtml(fbState.room || 'main')}" placeholder="例如：my_nienie_shop" class="w-full px-3 py-2 rounded-xl border border-[#E8D5CE] text-sm focus:outline-none focus:border-[#E07A5F]" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-[#5C4749] mb-1">粘贴 Firebase 配置（支持直接粘贴 firebaseConfig 整段代码或 JSON）</label>
+                <textarea id="inp-fb-config" rows="6" placeholder='const firebaseConfig = { apiKey: "AIzaSy...", authDomain: "your-app.firebaseapp.com", projectId: "your-app" };' class="w-full px-3 py-2 rounded-xl border border-[#E8D5CE] text-xs font-mono focus:outline-none focus:border-[#E07A5F] bg-[#FFFDFC]">${escapeHtml(currentCfgStr)}</textarea>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button id="btn-download-gh-html" type="button" class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF3ED] text-[#C85A3F] border border-[#F3D9CE] hover:bg-[#FFE6DA] text-xs font-semibold transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>下载已配好的 index.html</span>
+                </button>
+                ${fbState.status === 'synced' ? `
+                  <button id="btn-force-push-cloud" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-xs font-medium transition">推送本地到云端</button>
+                ` : ''}
+                ${fbState.config ? `
+                  <button id="btn-disconnect-fb" type="button" class="px-3 py-2 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 text-xs font-medium transition">断开云端</button>
+                ` : ''}
+              </div>
+
+              <p class="text-[11px] text-[#8C7073] leading-relaxed">
+                提示：下载出的 <code class="px-1 py-0.5 rounded bg-stone-100 text-[#3D2C2E]">index.html</code> 已内置你的 Firebase 配置，直接上传到 GitHub 仓库并开启 GitHub Pages，手机和电脑打开同一个网址就能自动同步数据。
+              </p>
+            </div>
+          `,
+          confirmText: '保存并连接云端',
+          onConfirm: () => {
+            const rawCfg = document.getElementById('inp-fb-config').value;
+            const roomVal = sanitizeRoomId(document.getElementById('inp-fb-room').value);
+            const parsed = parseFirebaseConfig(rawCfg);
+            if (!parsed) {
+              showToast('配置格式有误，请确认包含 apiKey 和 projectId', 'warn');
+              return false;
+            }
+            try {
+              localStorage.setItem(FB_CFG_STORAGE_KEY, JSON.stringify({ config: parsed, room: roomVal }));
+            } catch (e) {}
+            connectFirebase(parsed, roomVal, { silent: false });
+          }
+        });
+
+        const dlBtn = document.getElementById('btn-download-gh-html');
+        if (dlBtn) {
+          dlBtn.addEventListener('click', () => {
+            const rawCfg = document.getElementById('inp-fb-config').value.trim();
+            const roomVal = sanitizeRoomId(document.getElementById('inp-fb-room').value);
+            let cfgToBake = fbState.config;
+            if (rawCfg) {
+              const parsed = parseFirebaseConfig(rawCfg);
+              if (!parsed) {
+                showToast('请先填入有效的 Firebase 配置再下载', 'warn');
+                return;
+              }
+              cfgToBake = parsed;
+            }
+            downloadDeployableHtml(cfgToBake, roomVal);
+          });
+        }
+
+        const pushBtn = document.getElementById('btn-force-push-cloud');
+        if (pushBtn) {
+          pushBtn.addEventListener('click', () => {
+            pushStateToCloudNow().then(ok => {
+              if (ok) showToast('已将当前本地数据同步覆盖到云端', 'success');
+              else showToast('推送失败，请检查网络或 Firestore 规则', 'warn');
+            });
+          });
+        }
+
+        const discBtn = document.getElementById('btn-disconnect-fb');
+        if (discBtn) {
+          discBtn.addEventListener('click', () => {
+            disconnectFirebase(true);
+            closeModal();
+            showToast('已断开云端，切换为本地存储模式', 'info');
+          });
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.getElementById('btn-cloud-sync').addEventListener('click', openCloudSyncModal);
+
+      function saveState(opts = {}) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage errors
+        }
+        if (!opts.skipCloud) {
+          scheduleCloudPush();
+        }
+      }
+
+      function calcOrderPricing(order) {
+        let totalQty = 0;
+        let originalTotal = 0;
+        for (const item of order.items) {
+          const q = Number(item.qty) || 0;
+          const priceEntry = state.prices.find(p => p.name === item.name);
+          const unitPrice = priceEntry ? Number(priceEntry.price) : (Number(item.unitPrice) || 0);
+          totalQty += q;
+          originalTotal += q * unitPrice;
+        }
+        const hasDiscount = totalQty >= 5;
+        const autoTotal = hasDiscount ? +(originalTotal * 0.9).toFixed(2) : +originalTotal.toFixed(2);
+        const hasCustom = order.customPrice !== null && order.customPrice !== undefined && order.customPrice !== '' && !isNaN(Number(order.customPrice));
+        const finalTotal = hasCustom ? +Number(order.customPrice).toFixed(2) : autoTotal;
+        const savedAmount = hasDiscount ? +(originalTotal - autoTotal).toFixed(2) : 0;
+        return {
+          totalQty,
+          originalTotal: +originalTotal.toFixed(2),
+          autoTotal,
+          hasDiscount,
+          hasCustom,
+          finalTotal,
+          savedAmount
+        };
+      }
+
+      function openEditOrderPriceModal(orderId) {
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        const pricing = calcOrderPricing(ord);
+        openModal({
+          title: `修改订单价格 · ${escapeHtml(ord.wechat)}`,
+          bodyHtml: `
+            <div class="space-y-3">
+              <div class="p-2.5 rounded-xl bg-[#FFF9F5] border border-[#F3E5DF] text-xs text-[#6D5658] flex items-center justify-between">
+                <span>系统自动核算价${pricing.hasDiscount ? '（含9折）' : ''}：</span>
+                <strong class="text-[#3D2C2E]">${formatMoney(pricing.autoTotal)}</strong>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#5C4749] mb-1">修改后实收金额 (¥)</label>
+                <input id="inp-edit-order-price" type="number" step="0.01" min="0" value="${pricing.finalTotal}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5CE] focus:outline-none focus:border-[#E07A5F] text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#5C4749] mb-1">改价/售后备注（选填）</label>
+                <input id="inp-edit-order-note" type="text" value="${escapeHtml(ord.priceNote || '')}" placeholder="例如：售后退款10元、抹零、补运费" class="w-full px-3.5 py-2 rounded-xl border border-[#E8D5CE] focus:outline-none focus:border-[#E07A5F] text-xs bg-white" />
+              </div>
+              ${pricing.hasCustom ? `
+                <button id="btn-restore-auto-price" type="button" class="text-xs text-[#E07A5F] hover:underline font-medium">↺ 恢复系统自动算价 (${formatMoney(pricing.autoTotal)})</button>
+              ` : ''}
+            </div>
+          `,
+          confirmText: '保存价格',
+          onConfirm: () => {
+            const valStr = document.getElementById('inp-edit-order-price').value;
+            const val = parseFloat(valStr);
+            const note = document.getElementById('inp-edit-order-note').value.trim();
+            if (isNaN(val) || val < 0) {
+              showToast('请输入有效的金额', 'warn');
+              return false;
+            }
+            pushUndo(`修改「${ord.wechat}」价格`);
+            ord.customPrice = +val.toFixed(2);
+            ord.priceNote = note;
+            saveState();
+            showToast(`已更新「${ord.wechat}」价格为 ${formatMoney(ord.customPrice)}`, 'success', { canUndo: true });
+            renderAll();
+          }
+        });
+        const restoreBtn = document.getElementById('btn-restore-auto-price');
+        if (restoreBtn) {
+          restoreBtn.addEventListener('click', () => {
+            pushUndo(`恢复「${ord.wechat}」自动算价`);
+            ord.customPrice = null;
+            ord.priceNote = '';
+            saveState();
+            closeModal();
+            showToast(`已恢复「${ord.wechat}」自动算价`, 'info', { canUndo: true });
+            renderAll();
+          });
+        }
+      }
+
+      function formatMoney(num) {
+        const n = Number(num) || 0;
+        return '¥' + (Number.isInteger(n) ? n.toFixed(0) : n.toFixed(2));
+      }
+
+      function formatTime(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const h = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return `${m}-${day} ${h}:${min}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, type = 'info', opts = {}) {
+        const container = document.getElementById('toast-container');
+        // Keep at most 2 visible toasts so mobile top doesn't get crowded
+        while (container.children.length >= 2) {
+          container.firstElementChild.remove();
+        }
+        const el = document.createElement('div');
+        const colors = {
+          info: 'bg-[#3D2C2E] text-white',
+          success: 'bg-[#2E7D5B] text-white',
+          warn: 'bg-[#D96B43] text-white'
+        };
+        el.className = `pointer-events-auto w-full px-3.5 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-200 opacity-0 translate-y-[-6px] flex items-center justify-between gap-2.5 ${colors[type] || colors.info}`;
+        const textSpan = document.createElement('span');
+        textSpan.className = opts.canUndo ? 'text-left flex-1 leading-snug' : 'text-center flex-1 leading-snug';
+        textSpan.textContent = msg;
+        el.appendChild(textSpan);
+
+        const dismiss = () => {
+          el.classList.add('opacity-0', 'translate-y-[-6px]');
+          setTimeout(() => el.remove(), 200);
+        };
+
+        if (opts.canUndo && undoStack.length > 0) {
+          const uBtn = document.createElement('button');
+          uBtn.type = 'button';
+          uBtn.className = 'px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 active:bg-white/40 text-white text-xs font-bold shrink-0 transition';
+          uBtn.textContent = '撤回';
+          uBtn.addEventListener('click', () => {
+            dismiss();
+            performUndo();
+          });
+          el.appendChild(uBtn);
+        }
+
+        container.appendChild(el);
+        requestAnimationFrame(() => {
+          el.classList.remove('opacity-0', 'translate-y-[-6px]');
+        });
+        setTimeout(dismiss, opts.canUndo ? 4200 : 2600);
+      }
+
+      function openModal({ title, bodyHtml, confirmText = '确定', cancelText = '取消', onConfirm, showCancel = true, danger = false }) {
+        const backdrop = document.getElementById('modal-backdrop');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        const footer = document.getElementById('modal-footer');
+        footer.innerHTML = '';
+
+        if (showCancel) {
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'px-4 py-2 rounded-xl text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200 transition';
+          cancelBtn.textContent = cancelText;
+          cancelBtn.addEventListener('click', closeModal);
+          footer.appendChild(cancelBtn);
+        }
+
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = danger
+          ? 'px-4 py-2 rounded-xl text-xs font-medium bg-rose-600 text-white hover:bg-rose-700 transition'
+          : 'px-4 py-2 rounded-xl text-xs font-medium bg-[#E07A5F] text-white hover:bg-[#D06548] transition';
+        okBtn.textContent = confirmText;
+        okBtn.addEventListener('click', () => {
+          if (onConfirm) {
+            const res = onConfirm();
+            if (res === false) return;
+          }
+          closeModal();
+        });
+        footer.appendChild(okBtn);
+
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      }
+
+      function formatClock(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function openEditOrderModal(orderId) {
+        const origOrd = state.orders.find(o => o.id === orderId);
+        if (!origOrd) return;
+
+        const origItemsSig = JSON.stringify(origOrd.items.map(i => [i.name, i.qty]));
+        const hasOrigCustom = origOrd.customPrice !== null && origOrd.customPrice !== undefined && origOrd.customPrice !== '' && !isNaN(Number(origOrd.customPrice));
+
+        const draft = {
+          wechat: origOrd.wechat || '',
+          address: origOrd.address || '',
+          items: origOrd.items.map(it => ({
+            uid: it.uid || makeUid('it'),
+            name: it.name,
+            qty: Number(it.qty) || 1,
+            unitPrice: Number(it.unitPrice) || 0,
+            madeQty: Number(it.madeQty) || 0,
+            note: (it.note || '').trim()
+          })),
+          openHistoryForIdx: null,
+          newCustomName: '',
+          newCustomPrice: '',
+          pendingPrices: [],
+          keepCustomPrice: false,
+          sendAddedToMake: false
+        };
+
+        function getUnitPrice(item) {
+          const p = state.prices.find(x => x.name === item.name) || draft.pendingPrices.find(x => x.name === item.name);
+          return p ? Number(p.price) : (Number(item.unitPrice) || 0);
+        }
+
+        function calcDraftSummary() {
+          let qty = 0;
+          let orig = 0;
+          for (const it of draft.items) {
+            qty += it.qty;
+            orig += it.qty * getUnitPrice(it);
+          }
+          const discount = qty >= 5;
+          const total = discount ? +(orig * 0.9).toFixed(2) : +orig.toFixed(2);
+          return { qty, orig: +orig.toFixed(2), discount, total };
+        }
+
+        function renderEditBody() {
+          const body = document.getElementById('modal-body');
+          const sum = calcDraftSummary();
+          const itemsChanged = JSON.stringify(draft.items.map(i => [i.name, i.qty])) !== origItemsSig;
+          const hasUnmadeAfterEdit = draft.items.some(it => it.qty > it.madeQty);
+
+          body.innerHTML = `
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 gap-2.5">
+                <div>
+                  <label class="block text-xs font-medium text-[#5C4749] mb-1">顾客微信名 <span class="text-rose-500">*</span></label>
+                  <input id="edit-ord-wechat" type="text" value="${escapeHtml(draft.wechat)}" class="w-full px-3 py-2 rounded-xl border border-[#E8D5CE] text-sm focus:outline-none focus:border-[#E07A5F]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[#5C4749] mb-1">收货地址 & 电话 <span class="text-rose-500">*</span></label>
+                  <input id="edit-ord-address" type="text" value="${escapeHtml(draft.address)}" class="w-full px-3 py-2 rounded-xl border border-[#E8D5CE] text-sm focus:outline-none focus:border-[#E07A5F]" />
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-[#3D2C2E]">已选款式（共 ${sum.qty} 件）</label>
+                  <span class="text-[11px] text-[#8C7073]">可改数量、备注或删除</span>
+                </div>
+                ${draft.items.length === 0 ? `
+                  <div class="text-center py-4 rounded-xl border border-dashed border-[#E8D5CE] text-xs text-[#8C7073]">暂无款式，请在下方点击加款</div>
+                ` : `
+                  <div class="space-y-2">
+                    ${draft.items.map((it, idx) => `
+                      <div class="p-2.5 rounded-xl border border-[#F0DDD5] bg-[#FFFBF9] space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                              <span class="text-sm font-medium text-[#3D2C2E]">${escapeHtml(it.name)}</span>
+                              <span class="text-[11px] text-[#8C7073]">${formatMoney(getUnitPrice(it))}</span>
+                              ${origOrd.status !== 'delivered' ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">已做 ${Math.min(it.madeQty, it.qty)}/${it.qty}</span>` : ''}
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-eo-dec="${idx}" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-stone-700">-</button>
+                            <span class="w-6 text-center text-sm font-semibold">${it.qty}</span>
+                            <button type="button" data-eo-inc="${idx}" class="w-7 h-7 rounded-lg bg-[#FFE6DA] hover:bg-[#FFD6C2] font-bold text-[#C85A3F]">+</button>
+                            <button type="button" data-eo-remove="${idx}" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50" title="移除此款">
+                              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <input type="text" data-eo-note="${idx}" value="${escapeHtml(it.note)}" placeholder="此款定制备注（颜色/厚度等）" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[#E8D5CE] bg-white text-xs focus:outline-none focus:border-[#E07A5F]" />
+                          ${state.remarkHistory && state.remarkHistory.length > 0 ? `
+                            <button type="button" data-eo-toggle-hist="${idx}" class="px-2 py-1.5 rounded-lg bg-[#FFF3ED] text-[#C85A3F] text-[11px] font-medium shrink-0">历史</button>
+                          ` : ''}
+                        </div>
+                        ${draft.openHistoryForIdx === idx && state.remarkHistory && state.remarkHistory.length > 0 ? `
+                          <div class="flex flex-wrap gap-1 pt-0.5">
+                            ${state.remarkHistory.map(r => `
+                              <button type="button" data-eo-pick-hist="${idx}" data-eo-hist-val="${escapeHtml(r)}" class="px-2 py-0.5 rounded-full bg-white border border-[#F0D6CC] text-[10px] text-[#B85038] hover:bg-[#FFF0EC]">+ ${escapeHtml(r)}</button>
+                            `).join('')}
+                          </div>
+                        ` : ''}
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+              <!-- 加款区 -->
+              <div class="space-y-2 pt-2 border-t border-dashed border-[#F0E0D9]">
+                <label class="block text-xs font-bold text-[#3D2C2E]">+ 加款（点击直接追加一行，方便选不同颜色备注）</label>
+                <div class="flex flex-wrap gap-1.5">
+                  ${state.prices.map(p => `
+                    <button type="button" data-eo-add-style="${escapeHtml(p.name)}" class="px-2.5 py-1.5 rounded-xl bg-white border border-[#E8D5CE] hover:border-[#E07A5F] hover:bg-[#FFF8F5] text-xs font-medium text-[#3D2C2E] transition">
+                      + ${escapeHtml(p.name)} <span class="text-[#8C7073]">${formatMoney(p.price)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <input id="eo-custom-name" type="text" value="${escapeHtml(draft.newCustomName)}" placeholder="或输入新款式名" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[#E8D5CE] text-xs focus:outline-none focus:border-[#E07A5F]" />
+                  <input id="eo-custom-price" type="number" step="0.1" min="0" value="${escapeHtml(draft.newCustomPrice)}" placeholder="单价¥" class="w-20 px-2.5 py-1.5 rounded-lg border border-[#E8D5CE] text-xs focus:outline-none focus:border-[#E07A5F]" />
+                  <button id="eo-btn-add-custom" type="button" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-[#3D2C2E] shrink-0">添加</button>
+                </div>
+              </div>
+
+              <!-- 金额汇总与状态提示 -->
+              <div class="p-3 rounded-xl bg-[#FFF9F5] border border-[#F3E5DF] space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-[#6D5658]">
+                    系统重算价${sum.discount ? ' <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold text-[10px]">满5件9折</span>' : ''}
+                  </span>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-base font-bold text-[#E07A5F]">${formatMoney(sum.total)}</span>
+                    ${sum.discount ? `<span class="text-[11px] line-through text-stone-400">${formatMoney(sum.orig)}</span>` : ''}
+                  </div>
+                </div>
+                ${hasOrigCustom && itemsChanged ? `
+                  <label class="flex items-center gap-2 text-xs text-amber-800 cursor-pointer">
+                    <input id="eo-keep-custom" type="checkbox" ${draft.keepCustomPrice ? 'checked' : ''} class="rounded accent-[#E07A5F]" />
+                    <span>保留之前手动改价 (${formatMoney(origOrd.customPrice)})</span>
+                  </label>
+                ` : ''}
+                ${origOrd.status === 'toship' && hasUnmadeAfterEdit ? `
+                  <div class="text-[11px] text-[#C85A3F]">提示：新增的未制作件数会自动进入「待制作」，此单将暂移回制作队列直至做齐。</div>
+                ` : ''}
+                ${origOrd.status === 'delivered' && hasUnmadeAfterEdit ? `
+                  <label class="flex items-center gap-2 text-xs text-[#5C4749] cursor-pointer">
+                    <input id="eo-send-make" type="checkbox" ${draft.sendAddedToMake ? 'checked' : ''} class="rounded accent-[#E07A5F]" />
+                    <span>将新增件数退回「待制作」（如需补做）</span>
+                  </label>
+                ` : ''}
+              </div>
+            </div>
+          `;
+
+          body.querySelector('#edit-ord-wechat').addEventListener('input', e => { draft.wechat = e.target.value; });
+          body.querySelector('#edit-ord-address').addEventListener('input', e => { draft.address = e.target.value; });
+          body.querySelector('#eo-custom-name').addEventListener('input', e => { draft.newCustomName = e.target.value; });
+          body.querySelector('#eo-custom-price').addEventListener('input', e => { draft.newCustomPrice = e.target.value; });
+
+          const keepEl = body.querySelector('#eo-keep-custom');
+          if (keepEl) keepEl.addEventListener('change', e => { draft.keepCustomPrice = e.target.checked; });
+          const sendMakeEl = body.querySelector('#eo-send-make');
+          if (sendMakeEl) sendMakeEl.addEventListener('change', e => { draft.sendAddedToMake = e.target.checked; });
+
+          body.querySelectorAll('[data-eo-inc]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const i = Number(btn.dataset.eoInc);
+              draft.items[i].qty += 1;
+              renderEditBody();
+            });
+          });
+          body.querySelectorAll('[data-eo-dec]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const i = Number(btn.dataset.eoDec);
+              if (draft.items[i].qty > 1) {
+                draft.items[i].qty -= 1;
+              } else {
+                draft.items.splice(i, 1);
+                if (draft.openHistoryForIdx === i) draft.openHistoryForIdx = null;
+              }
+              renderEditBody();
+            });
+          });
+          body.querySelectorAll('[data-eo-remove]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const i = Number(btn.dataset.eoRemove);
+              draft.items.splice(i, 1);
+              if (draft.openHistoryForIdx === i) draft.openHistoryForIdx = null;
+              renderEditBody();
+            });
+          });
+          body.querySelectorAll('[data-eo-note]').forEach(inp => {
+            inp.addEventListener('input', e => {
+              draft.items[Number(inp.dataset.eoNote)].note = e.target.value;
+            });
+          });
+          body.querySelectorAll('[data-eo-toggle-hist]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const i = Number(btn.dataset.eoToggleHist);
+              draft.openHistoryForIdx = draft.openHistoryForIdx === i ? null : i;
+              renderEditBody();
+            });
+          });
+          body.querySelectorAll('[data-eo-pick-hist]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const i = Number(btn.dataset.eoPickHist);
+              const val = btn.dataset.eoHistVal;
+              const cur = (draft.items[i].note || '').trim();
+              if (!cur) {
+                draft.items[i].note = val;
+              } else if (!cur.split(/[、,，\s]+/).includes(val)) {
+                draft.items[i].note = cur + '、' + val;
+              }
+              renderEditBody();
+            });
+          });
+          body.querySelectorAll('[data-eo-add-style]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const name = btn.dataset.eoAddStyle;
+              const p = state.prices.find(x => x.name === name);
+              draft.items.push({
+                uid: makeUid('it'),
+                name,
+                qty: 1,
+                unitPrice: p ? Number(p.price) : 0,
+                madeQty: 0,
+                note: ''
+              });
+              renderEditBody();
+            });
+          });
+          body.querySelector('#eo-btn-add-custom').addEventListener('click', () => {
+            const name = draft.newCustomName.trim();
+            if (!name) {
+              showToast('请输入新款式名称', 'warn');
+              return;
+            }
+            const parsedP = parseFloat(draft.newCustomPrice);
+            const price = !isNaN(parsedP) && parsedP >= 0 ? parsedP : 0;
+            if (!state.prices.some(p => p.name === name) && !draft.pendingPrices.some(p => p.name === name)) {
+              draft.pendingPrices.push({ id: makeUid('p'), name, price });
+            }
+            const existingP = state.prices.find(p => p.name === name) || draft.pendingPrices.find(p => p.name === name);
+            draft.items.push({
+              uid: makeUid('it'),
+              name,
+              qty: 1,
+              unitPrice: existingP ? Number(existingP.price) : price,
+              madeQty: 0,
+              note: ''
+            });
+            draft.newCustomName = '';
+            draft.newCustomPrice = '';
+            renderEditBody();
+          });
+
+          if (window.lucide) lucide.createIcons();
+        }
+
+        openModal({
+          title: `编辑订单 · ${origOrd.wechat}`,
+          bodyHtml: '',
+          confirmText: '保存修改',
+          onConfirm: () => {
+            const wechat = draft.wechat.trim();
+            const address = draft.address.trim();
+            if (!wechat) {
+              showToast('顾客微信名不能为空', 'warn');
+              return false;
+            }
+            if (!address) {
+              showToast('收货地址不能为空', 'warn');
+              return false;
+            }
+            if (draft.items.length === 0) {
+              showToast('请至少保留 1 件物品', 'warn');
+              return false;
+            }
+
+            pushUndo(`编辑订单「${origOrd.wechat}」`);
+
+            for (const np of draft.pendingPrices) {
+              if (!state.prices.some(p => p.name === np.name)) {
+                state.prices.push(np);
+              }
+            }
+
+            const itemsChanged = JSON.stringify(draft.items.map(i => [i.name, i.qty])) !== origItemsSig;
+            origOrd.wechat = wechat;
+            origOrd.address = address;
+            origOrd.note = ''; // migrated cleanly to per-item notes
+
+            const nextItems = draft.items.map(it => {
+              const cleanNote = (it.note || '').trim();
+              if (cleanNote) {
+                state.remarkHistory = [cleanNote, ...(state.remarkHistory || []).filter(r => r !== cleanNote)].slice(0, 12);
+              }
+              let nextMade = Math.min(it.qty, Math.max(0, Number(it.madeQty) || 0));
+              if (origOrd.status === 'delivered' && !draft.sendAddedToMake) {
+                nextMade = it.qty;
+              }
+              return {
+                uid: it.uid || makeUid('it'),
+                name: it.name,
+                qty: it.qty,
+                unitPrice: getUnitPrice(it),
+                madeQty: nextMade,
+                note: cleanNote
+              };
+            });
+            origOrd.items = nextItems;
+
+            // Sync madeLog for removed items, shrunk quantities, or updated notes
+            const itemMap = new Map(nextItems.map(it => [it.uid, it]));
+            const keptCounts = new Map();
+            state.madeLog = state.madeLog.filter(entry => {
+              if (entry.orderId !== origOrd.id) return true;
+              const it = itemMap.get(entry.itemId);
+              if (!it) return false;
+              const used = keptCounts.get(it.uid) || 0;
+              if (used >= it.madeQty) return false;
+              keptCounts.set(it.uid, used + 1);
+              entry.name = it.name;
+              entry.note = it.note;
+              return true;
+            });
+
+            if (hasOrigCustom && itemsChanged && !draft.keepCustomPrice) {
+              origOrd.customPrice = null;
+              origOrd.priceNote = '';
+            }
+
+            let statusMsg = `已保存「${wechat}」的订单修改`;
+            const allMade = origOrd.items.every(it => it.madeQty >= it.qty);
+            if (origOrd.status === 'making' && allMade) {
+              origOrd.status = 'toship';
+              statusMsg = `已更新「${wechat}」订单，物品已齐并自动转入待配送！`;
+            } else if (origOrd.status === 'toship' && !allMade) {
+              origOrd.status = 'making';
+              statusMsg = `已加款更新「${wechat}」订单，新款式已加入待制作！`;
+            } else if (origOrd.status === 'delivered' && draft.sendAddedToMake && !allMade) {
+              origOrd.status = 'making';
+              origOrd.shippedAt = null;
+              statusMsg = `已更新「${wechat}」订单，新增件数已加入待制作！`;
+            }
+
+            saveState();
+            renderAll();
+            showToast(statusMsg, 'success', { canUndo: true });
+          }
+        });
+
+        renderEditBody();
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById('modal-backdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+
+      function getToMakeAggregated() {
+        const map = new Map();
+        for (const ord of state.orders) {
+          if (ord.status !== 'making') continue;
+          for (const item of ord.items) {
+            const note = (item.note || ord.note || '').trim();
+            const remaining = Math.max(0, (Number(item.qty) || 0) - (Number(item.madeQty) || 0));
+            if (remaining > 0) {
+              const key = item.name + '|||' + note;
+              const prev = map.get(key);
+              if (prev) {
+                prev.count += remaining;
+              } else {
+                map.set(key, { name: item.name, note, count: remaining });
+              }
+            }
+          }
+        }
+        return Array.from(map.values());
+      }
+
+      function markOneItemMade(itemName, itemNote = '') {
+        const makingOrders = state.orders
+          .filter(o => o.status === 'making')
+          .sort((a, b) => a.createdAt - b.createdAt);
+
+        let targetOrder = null;
+        let targetItem = null;
+
+        for (const ord of makingOrders) {
+          const found = ord.items.find(it => {
+            const n = (it.note || ord.note || '').trim();
+            return it.name === itemName && n === itemNote && (it.madeQty || 0) < it.qty;
+          });
+          if (found) {
+            targetOrder = ord;
+            targetItem = found;
+            break;
+          }
+        }
+
+        if (!targetOrder || !targetItem) return;
+
+        pushUndo(`勾选完成「${itemName}」`);
+        targetItem.madeQty = (targetItem.madeQty || 0) + 1;
+        state.madeLog.unshift({
+          id: makeUid('ml'),
+          orderId: targetOrder.id,
+          itemId: targetItem.uid,
+          name: targetItem.name,
+          note: (targetItem.note || targetOrder.note || '').trim(),
+          madeAt: Date.now()
+        });
+
+        const isOrderComplete = targetOrder.items.every(it => (it.madeQty || 0) >= it.qty);
+        if (isOrderComplete) {
+          targetOrder.status = 'toship';
+          showToast(`🎉 已凑齐「${targetOrder.wechat}」，自动转入待配送`, 'success', { canUndo: true });
+        } else {
+          showToast(`已做好 1 个「${itemName}」`, 'info', { canUndo: true });
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function getVisibleMadeLog() {
+        const activeOrderIds = new Set(state.orders.filter(o => o.status !== 'delivered').map(o => o.id));
+        return (state.madeLog || []).filter(entry => activeOrderIds.has(entry.orderId));
+      }
+
+      function redoMadeItem(logId) {
+        const entry = (state.madeLog || []).find(e => e.id === logId);
+        if (!entry) return;
+        pushUndo(`重做「${entry.name}」`);
+        state.madeLog = state.madeLog.filter(e => e.id !== logId);
+
+        const ord = state.orders.find(o => o.id === entry.orderId);
+        let movedBack = false;
+        if (ord) {
+          let it = ord.items.find(x => x.uid === entry.itemId && (x.madeQty || 0) > 0);
+          if (!it) {
+            it = ord.items.find(x => x.name === entry.name && (x.note || '').trim() === (entry.note || '').trim() && (x.madeQty || 0) > 0);
+          }
+          if (it) {
+            it.madeQty -= 1;
+            if (ord.status === 'toship') {
+              ord.status = 'making';
+              movedBack = true;
+            }
+          }
+        }
+        saveState();
+        renderAll();
+        showToast(
+          movedBack ? `已退回「${entry.name}」重做（对应待配送单已移回制作中）` : `已将「${entry.name}」退回待制作重做`,
+          'info',
+          { canUndo: true }
+        );
+      }
+
+      function deleteMadeItem(logId) {
+        const entry = (state.madeLog || []).find(e => e.id === logId);
+        if (!entry) return;
+        pushUndo(`移除已完成「${entry.name}」`);
+        state.madeLog = state.madeLog.filter(e => e.id !== logId);
+        saveState();
+        renderAll();
+        showToast(`已移除「${entry.name}」已完成记录`, 'info', { canUndo: true });
+      }
+
+      function clearVisibleMadeLog() {
+        const visibleIds = new Set(getVisibleMadeLog().map(e => e.id));
+        if (visibleIds.size === 0) return;
+        pushUndo('清空已完成记录');
+        state.madeLog = state.madeLog.filter(e => !visibleIds.has(e.id));
+        saveState();
+        renderAll();
+        showToast('已清空下方已完成记录', 'info', { canUndo: true });
+      }
+
+      function markOrderDelivered(orderId) {
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        pushUndo(`已配送「${ord.wechat}」`);
+        ord.status = 'delivered';
+        ord.shippedAt = Date.now();
+        const pricing = calcOrderPricing(ord);
+        saveState();
+        showToast(`✅「${ord.wechat}」已配送，入账 ${formatMoney(pricing.finalTotal)}`, 'success', { canUndo: true });
+        renderAll();
+      }
+
+      function revertToShip(orderId) {
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        pushUndo(`退回待配送「${ord.wechat}」`);
+        ord.status = 'toship';
+        ord.shippedAt = null;
+        for (const it of ord.items) {
+          const needed = Math.max(0, Number(it.madeQty) || 0);
+          const existing = state.madeLog.filter(e => e.orderId === ord.id && e.itemId === it.uid).length;
+          for (let i = existing; i < needed; i++) {
+            state.madeLog.unshift({
+              id: makeUid('ml'),
+              orderId: ord.id,
+              itemId: it.uid,
+              name: it.name,
+              note: (it.note || '').trim(),
+              madeAt: ord.createdAt || Date.now()
+            });
+          }
+        }
+        saveState();
+        showToast(`已将「${ord.wechat}」退回待配送`, 'info', { canUndo: true });
+        renderAll();
+      }
+
+      function deleteOrder(orderId) {
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        openModal({
+          title: '删除订单',
+          bodyHtml: `<p>确定要删除顾客 <strong>${escapeHtml(ord.wechat)}</strong> 的这条记录吗？删除后仍可点击顶部「撤回」。</p>`,
+          confirmText: '确认删除',
+          danger: true,
+          onConfirm: () => {
+            pushUndo(`删除订单「${ord.wechat}」`);
+            state.orders = state.orders.filter(o => o.id !== orderId);
+            state.madeLog = state.madeLog.filter(e => e.orderId !== orderId);
+            saveState();
+            showToast(`已删除「${ord.wechat}」的订单`, 'info', { canUndo: true });
+            renderAll();
+          }
+        });
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('已复制地址到剪贴板', 'success');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已复制地址到剪贴板', 'success');
+        } catch (e) {
+          showToast('复制失败，请长按手动复制', 'warn');
+        }
+        ta.remove();
+      }
+
+      const TABS = [
+        { id: 'order', label: '下单需求', icon: 'plus-circle' },
+        { id: 'tomake', label: '待制作', icon: 'hammer' },
+        { id: 'toship', label: '待配送', icon: 'package' },
+        { id: 'delivered', label: '已配送/记账', icon: 'wallet' },
+        { id: 'prices', label: '价格表', icon: 'tag' }
+      ];
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        saveState({ skipCloud: true });
+        renderAll();
+      }
+
+      function renderNav() {
+        const toMakeCount = getToMakeAggregated().reduce((acc, x) => acc + x.count, 0);
+        const toShipCount = state.orders.filter(o => o.status === 'toship').length;
+
+        const badges = {
+          tomake: toMakeCount,
+          toship: toShipCount
+        };
+
+        const dNav = document.getElementById('desktop-nav');
+        dNav.innerHTML = TABS.map(t => {
+          const active = state.activeTab === t.id;
+          const badge = badges[t.id] > 0
+            ? `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded-full ${active ? 'bg-white/25 text-white' : 'bg-[#FFE6DA] text-[#C85A3F]'}">${badges[t.id]}</span>`
+            : '';
+          return `
+            <button type="button" data-tab="${t.id}" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium transition ${active ? 'bg-[#E07A5F] text-white shadow-sm' : 'text-[#6D5658] hover:bg-[#FFF0EC]'}">
+              <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+              <span>${t.label}</span>${badge}
+            </button>
+          `;
+        }).join('');
+
+        const mNav = document.getElementById('mobile-nav');
+        mNav.innerHTML = TABS.map(t => {
+          const active = state.activeTab === t.id;
+          const badge = badges[t.id] > 0
+            ? `<span class="absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-[#E07A5F] text-white text-[10px] font-bold flex items-center justify-center">${badges[t.id]}</span>`
+            : '';
+          return `
+            <button type="button" data-tab="${t.id}" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${active ? 'text-[#E07A5F]' : 'text-[#8C7073]'}">
+              <i data-lucide="${t.icon}" class="w-5 h-5 ${active ? 'stroke-[2.4]' : ''}"></i>
+              <span class="truncate max-w-full px-1">${t.label}</span>
+              ${badge}
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+      }
+
+      function renderStats() {
+        const toMakeCount = getToMakeAggregated().reduce((acc, x) => acc + x.count, 0);
+        const toShipCount = state.orders.filter(o => o.status === 'toship').length;
+        const deliveredRevenue = state.orders
+          .filter(o => o.status === 'delivered')
+          .reduce((acc, o) => acc + calcOrderPricing(o).finalTotal, 0);
+
+        document.getElementById('stat-tomake').textContent = `${toMakeCount} 件`;
+        document.getElementById('stat-toship').textContent = `${toShipCount} 单`;
+        document.getElementById('stat-revenue').textContent = formatMoney(deliveredRevenue);
+      }
+
+      function renderOrderView() {
+        const el = document.getElementById('view-order');
+        if (state.activeTab !== 'order') {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+
+        let draftQty = 0;
+        let draftOrig = 0;
+        const draftEntries = Object.entries(orderDraft.cart).filter(([, q]) => q > 0);
+        for (const [name, q] of draftEntries) {
+          const p = state.prices.find(x => x.name === name);
+          const price = p ? Number(p.price) : 0;
+          draftQty += q;
+          draftOrig += q * price;
+        }
+        const draftDiscount = draftQty >= 5;
+        const draftFinal = draftDiscount ? +(draftOrig * 0.9).toFixed(2) : +draftOrig.toFixed(2);
+
+        const makingOrders = state.orders
+          .filter(o => o.status === 'making')
+          .sort((a, b) => a.createdAt - b.createdAt);
+
+        el.innerHTML = `
+          <div class="bg-white rounded-2xl border border-[#F3E5DF] shadow-sm p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-[#3D2C2E]">录入顾客购买需求</h2>
+                <p class="text-xs text-[#8C7073] mt-0.5">提交后，物品将自动拆入「待制作」（不带人名），做齐整单后自动进「待配送」</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FFF0EC] text-[#E07A5F] shrink-0">满5件9折</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-[#5C4749] mb-1">顾客微信名 <span class="text-rose-500">*</span></label>
+                <input id="inp-wechat" type="text" value="${escapeHtml(orderDraft.wechat)}" placeholder="例如：小草莓甜心" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5CE] focus:outline-none focus:border-[#E07A5F] text-sm bg-[#FFFDFC]" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#5C4749] mb-1">收货地址 & 电话 <span class="text-rose-500">*</span></label>
+                <input id="inp-address" type="text" value="${escapeHtml(orderDraft.address)}" placeholder="例如：杭州市西湖区... 138xxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5CE] focus:outline-none focus:border-[#E07A5F] text-sm bg-[#FFFDFC]" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-medium text-[#5C4749]">选择购买的脆皮捏捏</label>
+                <button id="btn-go-prices" type="button" class="text-xs text-[#E07A5F] hover:underline font-medium">去编辑价格表 →</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${state.prices.map(p => {
+                  const q = orderDraft.cart[p.name] || 0;
+                  const itemNote = orderDraft.cartNotes[p.name] || '';
+                  const showNoteBox = q > 0 || orderDraft.openNoteFor === p.name;
+                  return `
+                    <div class="p-2.5 rounded-xl border ${q > 0 ? 'border-[#E07A5F] bg-[#FFF8F5]' : 'border-[#F3E5DF] bg-white'} transition space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0 pr-1">
+                          <div class="text-sm font-medium text-[#3D2C2E] truncate">${escapeHtml(p.name)}</div>
+                          <div class="flex items-center gap-2 mt-0.5">
+                            <span class="text-xs text-[#8C7073]">${formatMoney(p.price)} / 个</span>
+                            <button type="button" data-toggle-note="${escapeHtml(p.name)}" class="text-[11px] px-1.5 py-0.5 rounded bg-[#FFF3ED] text-[#C85A3F] hover:bg-[#FFE6DA] font-medium">
+                              ${itemNote ? '已备注' : '+ 备注'}
+                            </button>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button type="button" data-cart-dec="${escapeHtml(p.name)}" class="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 font-bold">-</button>
+                          <span class="w-6 text-center text-sm font-semibold">${q}</span>
+                          <button type="button" data-cart-inc="${escapeHtml(p.name)}" class="w-8 h-8 rounded-lg bg-[#FFE6DA] hover:bg-[#FFD6C2] flex items-center justify-center text-[#C85A3F] font-bold">+</button>
+                        </div>
+                      </div>
+
+                      ${showNoteBox ? `
+                        <div class="pt-2 border-t border-dashed border-[#F0DDD5] space-y-1.5">
+                          <div class="flex items-center gap-1.5">
+                            <input type="text" data-item-note-input="${escapeHtml(p.name)}" value="${escapeHtml(itemNote)}" placeholder="给「${escapeHtml(p.name)}」写备注（如颜色/厚度）" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[#E8D5CE] bg-white text-xs focus:outline-none focus:border-[#E07A5F]" />
+                            ${itemNote ? `<button type="button" data-clear-item-note="${escapeHtml(p.name)}" class="text-[11px] text-stone-400 hover:text-stone-600 px-1 shrink-0">清空</button>` : ''}
+                          </div>
+                          ${state.remarkHistory && state.remarkHistory.length > 0 ? `
+                            <div class="flex items-center flex-wrap gap-1">
+                              <span class="text-[10px] text-[#8C7073]">历史：</span>
+                              ${state.remarkHistory.map((r, idx) => `
+                                <span class="inline-flex items-center rounded-full bg-white border border-[#F0D6CC] text-[10px] text-[#B85038] overflow-hidden">
+                                  <button type="button" data-pick-item-remark="${escapeHtml(p.name)}" data-remark-val="${escapeHtml(r)}" class="px-2 py-0.5 hover:bg-[#FFF0EC] transition font-medium">+ ${escapeHtml(r)}</button>
+                                  <button type="button" data-del-remark="${idx}" class="pr-1.5 pl-0.5 py-0.5 text-[#C88A7C] hover:text-rose-600" title="删除历史">×</button>
+                                </span>
+                              `).join('')}
+                            </div>
+                          ` : ''}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="mt-3 pt-3 border-t border-dashed border-[#F0E0D9] flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <input id="inp-custom-item" type="text" value="${escapeHtml(orderDraft.customName)}" placeholder="价格表里没有？输入临时款式名" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-[#E8D5CE] text-xs focus:outline-none focus:border-[#E07A5F]" />
+                <button id="btn-add-custom-item" type="button" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-medium text-[#3D2C2E] shrink-0">+ 加入此单</button>
+              </div>
+            </div>
+
+            <div class="bg-[#FFF9F5] rounded-xl p-3.5 border border-[#F3E5DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="text-xs text-[#8C7073]">
+                  已选 <strong class="text-[#3D2C2E]">${draftQty}</strong> 件
+                  ${draftDiscount ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">已触发5件9折</span>' : (draftQty > 0 ? `<span class="ml-1 text-[#B08D8F]">(再买 ${5 - draftQty} 件享9折)</span>` : '')}
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <span class="text-lg font-bold text-[#E07A5F]">${formatMoney(draftFinal)}</span>
+                  ${draftDiscount ? `<span class="text-xs line-through text-stone-400">${formatMoney(draftOrig)}</span>` : ''}
+                </div>
+              </div>
+              <button id="btn-submit-order" type="button" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#E07A5F] hover:bg-[#D06548] text-white font-semibold text-sm shadow-sm transition active:scale-[0.98]">
+                确认下单并加入待制作
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#F3E5DF] shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-[#3D2C2E]">制作队列中的顾客订单（${makingOrders.length}）</h3>
+              <span class="text-[11px] text-[#8C7073]">按先来后到自动分配做好的捏捏</span>
+            </div>
+            ${makingOrders.length === 0 ? `
+              <div class="text-center py-6 text-xs text-[#8C7073]">当前没有等待制作的顾客订单</div>
+            ` : `
+              <div class="space-y-2.5">
+                ${makingOrders.map(ord => {
+                  const total = ord.items.reduce((s, i) => s + i.qty, 0);
+                  const made = ord.items.reduce((s, i) => s + (i.madeQty || 0), 0);
+                  const pct = total > 0 ? Math.round((made / total) * 100) : 0;
+                  const pricing = calcOrderPricing(ord);
+                  return `
+                    <div class="p-3 rounded-xl border border-[#F3E5DF] bg-[#FFFDFC] space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-semibold text-sm text-[#3D2C2E]">${escapeHtml(ord.wechat)}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium">已做好 ${made}/${total} 件</span>
+                            ${pricing.hasDiscount ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">9折单</span>' : ''}
+                          </div>
+                          <div class="text-xs text-[#8C7073] mt-0.5 truncate">${escapeHtml(ord.address)}</div>
+                          ${ord.note ? `<div class="text-[11px] text-[#C85A3F] mt-0.5">定制备注：${escapeHtml(ord.note)}</div>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <span class="text-sm font-bold text-[#E07A5F] mr-0.5">${formatMoney(pricing.finalTotal)}</span>
+                          <button type="button" data-edit-order="${ord.id}" class="px-2 py-1 rounded-lg bg-[#FFF3ED] text-[#C85A3F] hover:bg-[#FFE6DA] text-[11px] font-medium">编辑</button>
+                          <button type="button" data-del-order="${ord.id}" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50" title="删除订单">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${ord.items.map(it => {
+                          const done = (it.madeQty || 0) >= it.qty;
+                          return `<span class="text-[11px] px-2 py-0.5 rounded-md border ${done ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-white border-[#E8D5CE] text-[#5C4749]'}">${escapeHtml(it.name)}${it.note ? ` (${escapeHtml(it.note)})` : ''} ${it.madeQty || 0}/${it.qty}</span>`;
+                        }).join('')}
+                      </div>
+                      <div class="w-full h-1.5 bg-[#F3E5DF] rounded-full overflow-hidden">
+                        <div class="h-full bg-[#E07A5F] transition-all" style="width: ${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById('inp-wechat').addEventListener('input', (e) => {
+          orderDraft.wechat = e.target.value;
+        });
+        document.getElementById('inp-address').addEventListener('input', (e) => {
+          orderDraft.address = e.target.value;
+        });
+        document.getElementById('inp-custom-item').addEventListener('input', (e) => {
+          orderDraft.customName = e.target.value;
+        });
+        el.querySelectorAll('[data-toggle-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const name = btn.dataset.toggleNote;
+            orderDraft.openNoteFor = orderDraft.openNoteFor === name ? null : name;
+            renderOrderView();
+            lucide.createIcons();
+          });
+        });
+        el.querySelectorAll('[data-item-note-input]').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            orderDraft.cartNotes[inp.dataset.itemNoteInput] = e.target.value;
+          });
+        });
+        el.querySelectorAll('[data-clear-item-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            delete orderDraft.cartNotes[btn.dataset.clearItemNote];
+            renderOrderView();
+            lucide.createIcons();
+          });
+        });
+        el.querySelectorAll('[data-pick-item-remark]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const itemName = btn.dataset.pickItemRemark;
+            const text = btn.dataset.remarkVal;
+            const cur = (orderDraft.cartNotes[itemName] || '').trim();
+            if (!cur) {
+              orderDraft.cartNotes[itemName] = text;
+            } else if (!cur.split(/[、,，\s]+/).includes(text)) {
+              orderDraft.cartNotes[itemName] = cur + '、' + text;
+            }
+            renderOrderView();
+            lucide.createIcons();
+          });
+        });
+        el.querySelectorAll('[data-del-remark]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.delRemark);
+            if (!isNaN(idx)) {
+              state.remarkHistory.splice(idx, 1);
+              saveState();
+              renderOrderView();
+              lucide.createIcons();
+            }
+          });
+        });
+        document.getElementById('btn-go-prices').addEventListener('click', () => switchTab('prices'));
+
+        el.querySelectorAll('[data-cart-inc]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const name = btn.dataset.cartInc;
+            orderDraft.cart[name] = (orderDraft.cart[name] || 0) + 1;
+            renderOrderView();
+            lucide.createIcons();
+          });
+        });
+
+        el.querySelectorAll('[data-cart-dec]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const name = btn.dataset.cartDec;
+            if ((orderDraft.cart[name] || 0) > 0) {
+              orderDraft.cart[name] -= 1;
+              if (orderDraft.cart[name] === 0) delete orderDraft.cart[name];
+              renderOrderView();
+              lucide.createIcons();
+            }
+          });
+        });
+
+        document.getElementById('btn-add-custom-item').addEventListener('click', () => {
+          const name = orderDraft.customName.trim();
+          if (!name) {
+            showToast('请输入临时款式名称', 'warn');
+            return;
+          }
+          if (!state.prices.some(p => p.name === name)) {
+            state.prices.push({ id: 'p_' + Date.now(), name, price: 0 });
+            saveState();
+          }
+          orderDraft.cart[name] = (orderDraft.cart[name] || 0) + 1;
+          orderDraft.customName = '';
+          showToast(`已将「${name}」加入价格表与当前订单（单价暂为¥0，可在价格表修改）`, 'info');
+          renderOrderView();
+          lucide.createIcons();
+        });
+
+        document.getElementById('btn-submit-order').addEventListener('click', () => {
+          const wechat = orderDraft.wechat.trim();
+          const address = orderDraft.address.trim();
+          const entries = Object.entries(orderDraft.cart).filter(([, q]) => q > 0);
+
+          if (!wechat) {
+            showToast('请填写顾客微信名', 'warn');
+            return;
+          }
+          if (!address) {
+            showToast('请填写收货地址', 'warn');
+            return;
+          }
+          if (entries.length === 0) {
+            showToast('请至少选择 1 件脆皮捏捏', 'warn');
+            return;
+          }
+
+          const items = entries.map(([name, qty]) => {
+            const p = state.prices.find(x => x.name === name);
+            const itemNote = (orderDraft.cartNotes[name] || '').trim();
+            if (itemNote) {
+              state.remarkHistory = [itemNote, ...(state.remarkHistory || []).filter(r => r !== itemNote)].slice(0, 12);
+            }
+            return {
+              uid: makeUid('it'),
+              name,
+              qty,
+              unitPrice: p ? Number(p.price) : 0,
+              madeQty: 0,
+              note: itemNote
+            };
+          });
+
+          pushUndo(`新增订单「${wechat}」`);
+          state.orders.unshift({
+            id: 'ord_' + Date.now(),
+            wechat,
+            address,
+            items,
+            status: 'making',
+            createdAt: Date.now(),
+            shippedAt: null
+          });
+
+          orderDraft = { wechat: '', address: '', cart: {}, cartNotes: {}, openNoteFor: null, customName: '' };
+          saveState();
+          showToast(`已录入「${wechat}」的需求，物品已加入待制作！`, 'success', { canUndo: true });
+          renderAll();
+        });
+
+        el.querySelectorAll('[data-edit-order]').forEach(btn => {
+          btn.addEventListener('click', () => openEditOrderModal(btn.dataset.editOrder));
+        });
+        el.querySelectorAll('[data-del-order]').forEach(btn => {
+          btn.addEventListener('click', () => deleteOrder(btn.dataset.delOrder));
+        });
+      }
+
+      function bindSwipeRows(container) {
+        const ACTION_W = 136;
+        let openContent = null;
+
+        function closeOpen(exceptEl) {
+          if (openContent && openContent !== exceptEl) {
+            openContent.style.transform = 'translateX(0px)';
+            openContent.dataset.open = '0';
+            openContent = null;
+          }
+        }
+
+        container.querySelectorAll('.swipe-row').forEach(row => {
+          const content = row.querySelector('.swipe-content');
+          if (!content) return;
+          content.dataset.open = '0';
+
+          let startX = 0;
+          let startY = 0;
+          let startOffset = 0;
+          let currentOffset = 0;
+          let dragging = false;
+          let axisLocked = null; // 'x' | 'y'
+
+          function begin(x, y) {
+            startX = x;
+            startY = y;
+            startOffset = content.dataset.open === '1' ? -ACTION_W : 0;
+            currentOffset = startOffset;
+            dragging = true;
+            axisLocked = null;
+            closeOpen(content);
+          }
+
+          function move(x, y, evt) {
+            if (!dragging) return;
+            const dx = x - startX;
+            const dy = y - startY;
+            if (!axisLocked) {
+              if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+              axisLocked = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+              if (axisLocked === 'x') content.classList.add('dragging');
+            }
+            if (axisLocked !== 'x') return;
+            if (evt && evt.cancelable) evt.preventDefault();
+            currentOffset = Math.max(-ACTION_W, Math.min(0, startOffset + dx));
+            content.style.transform = `translateX(${currentOffset}px)`;
+          }
+
+          function end() {
+            if (!dragging) return;
+            dragging = false;
+            content.classList.remove('dragging');
+            if (axisLocked === 'x') {
+              const shouldOpen = startOffset === 0 ? currentOffset < -42 : currentOffset < -ACTION_W + 38;
+              content.style.transform = shouldOpen ? `translateX(-${ACTION_W}px)` : 'translateX(0px)';
+              content.dataset.open = shouldOpen ? '1' : '0';
+              openContent = shouldOpen ? content : null;
+            }
+            axisLocked = null;
+          }
+
+          content.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            begin(e.touches[0].clientX, e.touches[0].clientY);
+          }, { passive: true });
+          content.addEventListener('touchmove', (e) => {
+            if (!dragging || e.touches.length !== 1) return;
+            move(e.touches[0].clientX, e.touches[0].clientY, e);
+          }, { passive: false });
+          content.addEventListener('touchend', end);
+          content.addEventListener('touchcancel', end);
+
+          content.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            if (e.target.closest('[data-swipe-toggle]')) return;
+            begin(e.clientX, e.clientY);
+            const onMove = (me) => move(me.clientX, me.clientY, me);
+            const onUp = () => {
+              end();
+              window.removeEventListener('pointermove', onMove);
+              window.removeEventListener('pointerup', onUp);
+            };
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+          });
+
+          const toggleBtn = row.querySelector('[data-swipe-toggle]');
+          if (toggleBtn) {
+            toggleBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const willOpen = content.dataset.open !== '1';
+              closeOpen(content);
+              content.style.transform = willOpen ? `translateX(-${ACTION_W}px)` : 'translateX(0px)';
+              content.dataset.open = willOpen ? '1' : '0';
+              openContent = willOpen ? content : null;
+            });
+          }
+
+          content.addEventListener('click', (e) => {
+            if (e.target.closest('[data-swipe-toggle]')) return;
+            if (content.dataset.open === '1') {
+              content.style.transform = 'translateX(0px)';
+              content.dataset.open = '0';
+              openContent = null;
+            }
+          });
+        });
+      }
+
+      function renderToMakeView() {
+        const el = document.getElementById('view-tomake');
+        if (state.activeTab !== 'tomake') {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+
+        const aggregated = getToMakeAggregated();
+        const totalUnits = aggregated.reduce((s, x) => s + x.count, 0);
+
+        const unitRows = [];
+        for (const group of aggregated) {
+          for (let i = 0; i < group.count; i++) {
+            unitRows.push({ name: group.name, note: group.note || '', indexInGroup: i + 1, totalInGroup: group.count });
+          }
+        }
+
+        const doneList = getVisibleMadeLog();
+
+        el.innerHTML = `
+          <div class="bg-white rounded-2xl border border-[#F3E5DF] shadow-sm p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-[#3D2C2E]">待制作清单（不带人名）</h2>
+                <p class="text-xs text-[#8C7073] mt-0.5">请点左侧方框勾选完成（点文字不会误触），凑齐整单自动落入「待配送」</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-[#FFF0EC] text-[#D96B43] text-xs font-bold shrink-0">共 ${totalUnits} 件</span>
+            </div>
+
+            ${aggregated.length > 0 ? `
+              <div class="flex flex-wrap gap-2 pb-2 border-b border-[#F8EFEA]">
+                ${aggregated.map(g => `
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF9F5] border border-[#F3E5DF] text-xs font-medium text-[#5C4749]">
+                    <span>${escapeHtml(g.name)}</span>
+                    ${g.note ? `<span class="text-[11px] text-[#C85A3F]">(${escapeHtml(g.note)})</span>` : ''}
+                    <span class="font-bold text-[#E07A5F]">×${g.count}</span>
+                  </span>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${unitRows.length === 0 ? `
+              <div class="text-center py-10 space-y-2">
+                <div class="text-3xl">✨</div>
+                <div class="text-sm font-medium text-[#5C4749]">所有脆皮捏捏都做好啦！</div>
+                <div class="text-xs text-[#8C7073]">去「下单需求」录入新订单，或去「待配送」发货吧</div>
+              </div>
+            ` : `
+              <div class="divide-y divide-[#F8EFEA]">
+                ${unitRows.map((row) => `
+                  <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5 flex-1 min-w-0">
+                      <button type="button" data-make-item="${escapeHtml(row.name)}" data-make-note="${escapeHtml(row.note)}" class="checkbox-box" aria-label="勾选完成 ${escapeHtml(row.name)}">
+                        <i data-lucide="check" class="check-icon w-3.5 h-3.5 text-[#E07A5F]"></i>
+                      </button>
+                      <div class="min-w-0 flex items-center gap-2 flex-wrap">
+                        <span class="text-sm sm:text-base font-medium text-[#3D2C2E] truncate">${escapeHtml(row.name)}</span>
+                        ${row.note ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-[#FFF3ED] text-[#C85A3F] font-medium">${escapeHtml(row.note)}</span>` : ''}
+                      </div>
+                    </div>
+                    <span class="text-xs text-[#8C7073] shrink-0">第 ${row.indexInGroup}/${row.totalInGroup} 个</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- 已做完（灰色显示，左滑选择重做或删除） -->
+          <div class="bg-[#FAF8F7] rounded-2xl border border-[#ECE6E4] p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-[#7A7071]">已做完（${doneList.length} 件）</h3>
+                <p class="text-[11px] text-[#9A9091] mt-0.5">左滑可选择「重做」（退回待制作）或「删除」（仅移除灰条）</p>
+              </div>
+              ${doneList.length > 0 ? `<button id="btn-clear-done" type="button" class="text-[11px] text-[#8E8384] hover:text-[#5C4749] px-2 py-1 rounded-lg hover:bg-[#EFEAE8] shrink-0">清空</button>` : ''}
+            </div>
+
+            ${doneList.length === 0 ? `
+              <div class="text-center py-5 text-xs text-[#A3999A]">勾选完成的物品会变灰显示在这里</div>
+            ` : `
+              <div class="space-y-2" id="done-swipe-list">
+                ${doneList.map(entry => {
+                  const parentOrd = state.orders.find(o => o.id === entry.orderId);
+                  const isReadyToShip = parentOrd && parentOrd.status === 'toship';
+                  return `
+                  <div class="swipe-row border border-[#E7E1DF]">
+                    <div class="swipe-actions">
+                      <button type="button" data-redo-made="${entry.id}" class="w-[68px] bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white text-xs font-semibold flex flex-col items-center justify-center gap-0.5 transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>重做</span>
+                      </button>
+                      <button type="button" data-del-made="${entry.id}" class="w-[68px] bg-rose-500 hover:bg-rose-600 active:bg-rose-700 text-white text-xs font-semibold flex flex-col items-center justify-center gap-0.5 transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>删除</span>
+                      </button>
+                    </div>
+                    <div class="swipe-content bg-[#F1EEED] px-3.5 py-3 flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <span class="checkbox-done" aria-hidden="true">
+                          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <div class="min-w-0 flex items-center gap-2 flex-wrap">
+                          <span class="text-sm font-medium text-[#8C8283] line-through truncate">${escapeHtml(entry.name)}</span>
+                          ${entry.note ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-[#E5DFDD] text-[#7D7374]">${escapeHtml(entry.note)}</span>` : ''}
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0 text-[#9B9192]">
+                        ${isReadyToShip ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#E5DFDD] text-[#7D7374]">已入待配送</span>` : ''}
+                        <span class="text-[11px]">${formatClock(entry.madeAt)}</span>
+                        <button type="button" data-swipe-toggle="1" class="p-1 rounded hover:bg-[#E5DFDD]" title="左滑或点击展开重做/删除" aria-label="展开操作">
+                          <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        el.querySelectorAll('[data-make-item]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (btn.dataset.busy === '1') return;
+            btn.dataset.busy = '1';
+            btn.classList.add('checked');
+            setTimeout(() => markOneItemMade(btn.dataset.makeItem, btn.dataset.makeNote || ''), 120);
+          });
+        });
+
+        const clearDoneBtn = document.getElementById('btn-clear-done');
+        if (clearDoneBtn) {
+          clearDoneBtn.addEventListener('click', clearVisibleMadeLog);
+        }
+
+        const swipeContainer = document.getElementById('done-swipe-list');
+        if (swipeContainer) {
+          bindSwipeRows(swipeContainer);
+          swipeContainer.querySelectorAll('[data-redo-made]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              redoMadeItem(btn.dataset.redoMade);
+            });
+          });
+          swipeContainer.querySelectorAll('[data-del-made]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              deleteMadeItem(btn.dataset.delMade);
+            });
+          });
+        }
+      }
+
+      function renderToShipView() {
+        const el = document.getElementById('view-toship');
+        if (state.activeTab !== 'toship') {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+
+        const toShipOrders = state.orders
+          .filter(o => o.status === 'toship')
+          .sort((a, b) => a.createdAt - b.createdAt);
+
+        el.innerHTML = `
+          <div class="bg-white rounded-2xl border border-[#F3E5DF] shadow-sm p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-[#3D2C2E]">待配送订单</h2>
+                <p class="text-xs text-[#8C7073] mt-0.5">请点左侧方框确认已发货（误点可撤回），点「编辑」可加款或改信息</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-[#FCEFF4] text-[#C25E82] text-xs font-bold shrink-0">${toShipOrders.length} 单待发</span>
+            </div>
+
+            ${toShipOrders.length === 0 ? `
+              <div class="text-center py-12 space-y-2">
+                <div class="text-3xl">📦</div>
+                <div class="text-sm font-medium text-[#5C4749]">暂无待配送订单</div>
+                <div class="text-xs text-[#8C7073]">在「待制作」中凑齐顾客全部物品后会自动出现在这里</div>
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${toShipOrders.map(ord => {
+                  const pricing = calcOrderPricing(ord);
+                  return `
+                    <div class="p-3.5 rounded-xl border border-[#F3E5DF] bg-[#FFFDFC] flex items-start gap-3 transition">
+                      <button type="button" data-ship-order="${ord.id}" class="checkbox-box mt-0.5" aria-label="勾选已配送">
+                        <i data-lucide="check" class="check-icon w-3.5 h-3.5 text-[#E07A5F]"></i>
+                      </button>
+
+                      <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                          <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm sm:text-base text-[#3D2C2E]">${escapeHtml(ord.wechat)}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#FFF0EC] text-[#E07A5F] font-medium">${pricing.totalQty} 件</span>
+                            ${pricing.hasDiscount ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">满5件9折</span>' : ''}
+                          </div>
+                          <div class="text-right shrink-0 flex items-center gap-1.5">
+                            <div>
+                              <span class="text-sm font-bold text-[#3D2C2E]">${formatMoney(pricing.finalTotal)}</span>
+                              ${pricing.hasCustom
+                                ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium ml-1">已改价</span>`
+                                : (pricing.hasDiscount ? `<span class="text-[11px] line-through text-stone-400 ml-1">${formatMoney(pricing.originalTotal)}</span>` : '')}
+                            </div>
+                            <button type="button" data-edit-order="${ord.id}" class="px-2 py-1 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 text-[11px] font-medium">编辑</button>
+                            <button type="button" data-edit-order-price="${ord.id}" class="px-2 py-1 rounded-lg bg-[#FFF3ED] text-[#C85A3F] hover:bg-[#FFE6DA] text-[11px] font-medium">改价</button>
+                          </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 text-xs text-[#6D5658]">
+                          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#C25E82] shrink-0"></i>
+                          <span class="break-all">${escapeHtml(ord.address)}</span>
+                          <button type="button" data-copy-addr="${escapeHtml(ord.address)}" class="ml-1 px-1.5 py-0.5 rounded bg-stone-100 hover:bg-stone-200 text-[10px] text-stone-600 shrink-0">复制</button>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5 pt-0.5">
+                          ${ord.items.map(it => `
+                            <span class="text-xs px-2 py-0.5 rounded-md bg-white border border-[#E8D5CE] text-[#5C4749]">
+                              ${escapeHtml(it.name)}${it.note ? ` <span class="text-[#C85A3F]">(${escapeHtml(it.note)})</span>` : ''} × ${it.qty}
+                            </span>
+                          `).join('')}
+                        </div>
+                        ${ord.note ? `<div class="text-[11px] text-[#C85A3F] bg-[#FFF3ED] px-2 py-0.5 rounded inline-block mr-1">定制：${escapeHtml(ord.note)}</div>` : ''}
+                        ${ord.priceNote ? `<div class="text-[11px] text-amber-700 bg-amber-50/70 px-2 py-0.5 rounded inline-block">改价备注：${escapeHtml(ord.priceNote)}</div>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        el.querySelectorAll('[data-ship-order]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (btn.dataset.busy === '1') return;
+            btn.dataset.busy = '1';
+            btn.classList.add('checked');
+            setTimeout(() => markOrderDelivered(btn.dataset.shipOrder), 120);
+          });
+        });
+
+        el.querySelectorAll('[data-copy-addr]').forEach(btn => {
+          btn.addEventListener('click', () => copyText(btn.dataset.copyAddr));
+        });
+        el.querySelectorAll('[data-edit-order]').forEach(btn => {
+          btn.addEventListener('click', () => openEditOrderModal(btn.dataset.editOrder));
+        });
+        el.querySelectorAll('[data-edit-order-price]').forEach(btn => {
+          btn.addEventListener('click', () => openEditOrderPriceModal(btn.dataset.editOrderPrice));
+        });
+      }
+
+      function renderDeliveredView() {
+        const el = document.getElementById('view-delivered');
+        if (state.activeTab !== 'delivered') {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+
+        const delivered = state.orders
+          .filter(o => o.status === 'delivered')
+          .sort((a, b) => (b.shippedAt || b.createdAt) - (a.shippedAt || a.createdAt));
+
+        const totalDeliveredRev = delivered.reduce((s, o) => s + calcOrderPricing(o).finalTotal, 0);
+        const totalDeliveredQty = delivered.reduce((s, o) => s + calcOrderPricing(o).totalQty, 0);
+        const totalSaved = delivered.reduce((s, o) => s + calcOrderPricing(o).savedAmount, 0);
+
+        const pendingRev = state.orders
+          .filter(o => o.status !== 'delivered')
+          .reduce((s, o) => s + calcOrderPricing(o).finalTotal, 0);
+
+        el.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl border border-[#F3E5DF] p-3.5 shadow-sm">
+              <div class="text-[11px] text-[#8C7073]">已配送实收总额</div>
+              <div class="text-lg sm:text-xl font-bold text-[#2E7D5B] mt-1">${formatMoney(totalDeliveredRev)}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#F3E5DF] p-3.5 shadow-sm">
+              <div class="text-[11px] text-[#8C7073]">未完成预计应收</div>
+              <div class="text-lg sm:text-xl font-bold text-[#E07A5F] mt-1">${formatMoney(pendingRev)}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#F3E5DF] p-3.5 shadow-sm">
+              <div class="text-[11px] text-[#8C7073]">已售出捏捏总数</div>
+              <div class="text-lg sm:text-xl font-bold text-[#3D2C2E] mt-1">${totalDeliveredQty} 件</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#F3E5DF] p-3.5 shadow-sm">
+              <div class="text-[11px] text-[#8C7073]">9折累计优惠</div>
+              <div class="text-lg sm:text-xl font-bold text-[#C25E82] mt-1">${formatMoney(totalSaved)}</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#F3E5DF] shadow-sm p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-[#3D2C2E]">已配送记录 & 账目明细</h2>
+                <p class="text-xs text-[#8C7073] mt-0.5">每条右侧自动核算最终金额（满5件自动9折）</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">${delivered.length} 单</span>
+            </div>
+
+            ${delivered.length === 0 ? `
+              <div class="text-center py-10 text-xs text-[#8C7073]">暂无已配送订单，在「待配送」勾选后会自动记录到这里</div>
+            ` : `
+              <div class="divide-y divide-[#F8EFEA]">
+                ${delivered.map(ord => {
+                  const pricing = calcOrderPricing(ord);
+                  return `
+                    <div class="py-3.5 flex items-center justify-between gap-3">
+                      <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="font-bold text-sm text-[#3D2C2E]">${escapeHtml(ord.wechat)}</span>
+                          <span class="text-[11px] text-[#8C7073]">${formatTime(ord.shippedAt || ord.createdAt)}</span>
+                          ${pricing.hasDiscount ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">9折</span>' : ''}
+                        </div>
+                        <div class="text-xs text-[#8C7073] truncate">${escapeHtml(ord.address)}</div>
+                        <div class="text-xs text-[#5C4749]">
+                          ${ord.items.map(it => `${escapeHtml(it.name)}${it.note ? `(${escapeHtml(it.note)})` : ''}×${it.qty}`).join('、')}
+                          <span class="text-[#8C7073]">（共${pricing.totalQty}件）</span>
+                        </div>
+                        ${ord.note ? `<div class="text-[11px] text-[#C85A3F] bg-[#FFF3ED] px-2 py-0.5 rounded inline-block mr-1">定制：${escapeHtml(ord.note)}</div>` : ''}
+                        ${ord.priceNote ? `<div class="text-[11px] text-amber-700 bg-amber-50/70 px-2 py-0.5 rounded inline-block">改价备注：${escapeHtml(ord.priceNote)}</div>` : ''}
+                      </div>
+
+                      <div class="text-right shrink-0 flex items-center gap-2">
+                        <div>
+                          <div class="flex items-center justify-end gap-1">
+                            <span class="text-base sm:text-lg font-bold text-[#2E7D5B] mr-0.5">${formatMoney(pricing.finalTotal)}</span>
+                            <button type="button" data-edit-order="${ord.id}" class="px-2 py-0.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 text-[11px] font-medium">编辑</button>
+                            <button type="button" data-edit-order-price="${ord.id}" class="px-2 py-0.5 rounded-lg bg-[#FFF3ED] text-[#C85A3F] hover:bg-[#FFE6DA] text-[11px] font-medium">改价</button>
+                          </div>
+                          ${pricing.hasCustom
+                            ? `<div class="text-[11px] text-amber-700">已改价（原算${formatMoney(pricing.autoTotal)}）</div>`
+                            : (pricing.hasDiscount ? `<div class="text-[11px] line-through text-stone-400">${formatMoney(pricing.originalTotal)}</div>` : '')}
+                        </div>
+                        <div class="flex flex-col gap-1">
+                          <button type="button" data-revert-order="${ord.id}" class="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50" title="退回待配送">
+                            <i data-lucide="undo-2" class="w-4 h-4"></i>
+                          </button>
+                          <button type="button" data-del-order="${ord.id}" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50" title="删除记录">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        el.querySelectorAll('[data-edit-order]').forEach(btn => {
+          btn.addEventListener('click', () => openEditOrderModal(btn.dataset.editOrder));
+        });
+        el.querySelectorAll('[data-edit-order-price]').forEach(btn => {
+          btn.addEventListener('click', () => openEditOrderPriceModal(btn.dataset.editOrderPrice));
+        });
+        el.querySelectorAll('[data-revert-order]').forEach(btn => {
+          btn.addEventListener('click', () => revertToShip(btn.dataset.revertOrder));
+        });
+        el.querySelectorAll('[data-del-order]').forEach(btn => {
+          btn.addEventListener('click', () => deleteOrder(btn.dataset.delOrder));
+        });
+      }
+
+      function renderPricesView() {
+        const el = document.getElementById('view-prices');
+        if (state.activeTab !== 'prices') {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+
+        el.innerHTML = `
+          <div class="bg-white rounded-2xl border border-[#F3E5DF] shadow-sm p-4 sm:p-6 space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-[#3D2C2E]">脆皮捏捏价格表</h2>
+              <p class="text-xs text-[#8C7073] mt-0.5">你可以随时新增、修改或删除款式与单价，修改后会自动同步计算订单价格</p>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap gap-2 p-3 rounded-xl bg-[#FFF9F5] border border-[#F3E5DF]">
+              <input id="new-price-name" type="text" value="${escapeHtml(priceDraft.name)}" placeholder="款式名称（如：脆皮小熊）" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-[#E8D5CE] text-sm bg-white focus:outline-none focus:border-[#E07A5F]" />
+              <input id="new-price-val" type="number" step="0.1" min="0" value="${escapeHtml(priceDraft.price)}" placeholder="单价 (¥)" class="w-28 px-3 py-2 rounded-xl border border-[#E8D5CE] text-sm bg-white focus:outline-none focus:border-[#E07A5F]" />
+              <button id="btn-add-price" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#E07A5F] hover:bg-[#D06548] text-white text-sm font-medium shrink-0 transition">+ 添加款式</button>
+            </div>
+
+            <div class="divide-y divide-[#F8EFEA]">
+              ${state.prices.map(p => {
+                const isEditing = editingPriceId === p.id;
+                if (isEditing) {
+                  return `
+                    <div class="py-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                      <input data-edit-name="${p.id}" type="text" value="${escapeHtml(p.name)}" class="flex-1 min-w-[130px] px-3 py-1.5 rounded-lg border border-[#E07A5F] text-sm" />
+                      <input data-edit-val="${p.id}" type="number" step="0.1" min="0" value="${p.price}" class="w-24 px-3 py-1.5 rounded-lg border border-[#E07A5F] text-sm" />
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-save-price="${p.id}" class="px-3 py-1.5 rounded-lg bg-[#2E7D5B] text-white text-xs font-medium">保存</button>
+                        <button type="button" data-cancel-price="${p.id}" class="px-3 py-1.5 rounded-lg bg-stone-100 text-stone-600 text-xs font-medium">取消</button>
+                      </div>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold text-[#3D2C2E] truncate">${escapeHtml(p.name)}</div>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                      <span class="text-sm font-bold text-[#E07A5F]">${formatMoney(p.price)}</span>
+                      <button type="button" data-edit-price="${p.id}" class="px-2.5 py-1 rounded-lg bg-[#FFF3ED] text-[#C85A3F] hover:bg-[#FFE6DA] text-xs font-medium">编辑</button>
+                      <button type="button" data-del-price="${p.id}" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50" title="删除">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('new-price-name').addEventListener('input', (e) => {
+          priceDraft.name = e.target.value;
+        });
+        document.getElementById('new-price-val').addEventListener('input', (e) => {
+          priceDraft.price = e.target.value;
+        });
+
+        document.getElementById('btn-add-price').addEventListener('click', () => {
+          const name = priceDraft.name.trim();
+          const price = parseFloat(priceDraft.price);
+          if (!name) {
+            showToast('请输入款式名称', 'warn');
+            return;
+          }
+          if (isNaN(price) || price < 0) {
+            showToast('请输入有效单价', 'warn');
+            return;
+          }
+          if (state.prices.some(p => p.name === name)) {
+            showToast('该款式已存在，请直接编辑', 'warn');
+            return;
+          }
+          state.prices.push({ id: 'p_' + Date.now(), name, price });
+          priceDraft = { name: '', price: '' };
+          saveState();
+          showToast(`已添加「${name}」`, 'success');
+          renderAll();
+        });
+
+        el.querySelectorAll('[data-edit-price]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            editingPriceId = btn.dataset.editPrice;
+            renderPricesView();
+            lucide.createIcons();
+          });
+        });
+
+        el.querySelectorAll('[data-cancel-price]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            editingPriceId = null;
+            renderPricesView();
+            lucide.createIcons();
+          });
+        });
+
+        el.querySelectorAll('[data-save-price]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.savePrice;
+            const newName = el.querySelector(`[data-edit-name="${id}"]`).value.trim();
+            const newVal = parseFloat(el.querySelector(`[data-edit-val="${id}"]`).value);
+            if (!newName || isNaN(newVal) || newVal < 0) {
+              showToast('请填写正确的名称和价格', 'warn');
+              return;
+            }
+            const item = state.prices.find(p => p.id === id);
+            if (item) {
+              pushUndo(`编辑款式「${item.name}」`);
+              const oldName = item.name;
+              item.name = newName;
+              item.price = newVal;
+              if (oldName !== newName) {
+                for (const ord of state.orders) {
+                  for (const it of ord.items) {
+                    if (it.name === oldName) it.name = newName;
+                  }
+                }
+                for (const entry of (state.madeLog || [])) {
+                  if (entry.name === oldName) entry.name = newName;
+                }
+              }
+            }
+            editingPriceId = null;
+            saveState();
+            showToast('价格已更新', 'success', { canUndo: true });
+            renderAll();
+          });
+        });
+
+        el.querySelectorAll('[data-del-price]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delPrice;
+            const target = state.prices.find(p => p.id === id);
+            if (!target) return;
+            openModal({
+              title: '删除款式',
+              bodyHtml: `<p>确定从价格表中删除 <strong>${escapeHtml(target.name)}</strong> 吗？</p>`,
+              confirmText: '删除',
+              danger: true,
+              onConfirm: () => {
+                pushUndo(`删除款式「${target.name}」`);
+                state.prices = state.prices.filter(p => p.id !== id);
+                saveState();
+                showToast('已删除款式', 'info', { canUndo: true });
+                renderAll();
+              }
+            });
+          });
+        });
+      }
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const headers = ['状态', '顾客微信名', '地址', '购买物品', '总件数', '原价', '是否9折', '实收/应收金额', '下单时间'];
+        const statusMap = { making: '待制作', toship: '待配送', delivered: '已配送' };
+        const rows = state.orders.map(o => {
+          const p = calcOrderPricing(o);
+          const itemsStr = o.items.map(i => `${i.name}${i.note ? '(' + i.note + ')' : ''}x${i.qty}`).join(' / ');
+          return [
+            statusMap[o.status] || o.status,
+            o.wechat,
+            o.address,
+            itemsStr,
+            p.totalQty,
+            p.originalTotal,
+            p.hasDiscount ? '是(9折)' : '否',
+            p.finalTotal,
+            formatTime(o.createdAt)
+          ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+        });
+        const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `脆皮捏捏账单_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('账单 CSV 已导出', 'success');
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        openModal({
+          title: '重置或清空数据',
+          bodyHtml: `
+            <p class="mb-3">当前数据保存在本地浏览器中。点击下方按钮可清空示例订单（保留你的价格表），方便正式开始记账。</p>
+          `,
+          confirmText: '清空全部订单',
+          cancelText: '取消',
+          danger: true,
+          onConfirm: () => {
+            pushUndo('清空全部订单');
+            state.orders = [];
+            state.madeLog = [];
+            saveState();
+            showToast('已清空订单，价格表已保留', 'info', { canUndo: true });
+            renderAll();
+          }
+        });
+      });
+
+      function renderAll() {
+        updateUndoButton();
+        renderNav();
+        renderStats();
+        renderOrderView();
+        renderToMakeView();
+        renderToShipView();
+        renderDeliveredView();
+        renderPricesView();
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        renderAll();
+        updateCloudBadge();
+        const savedFb = getSavedFirebaseSettings();
+        if (savedFb) {
+          connectFirebase(savedFb.config, savedFb.room, { silent: true });
+        }
+      });
+    })();
+  </script>
+
+</body></html>
